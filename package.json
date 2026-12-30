@@ -1,0 +1,32 @@
+{
+  "name": "wedding-showroom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/site.mjs dev",
+    "build": "node scripts/site.mjs build",
+    "preview": "node scripts/site.mjs preview",
+    "typecheck": "node scripts/site.mjs typecheck",
+    "test": "tsc -p tsconfig.json && node --test tests/sites.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.1.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
