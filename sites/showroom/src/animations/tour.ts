@@ -186,10 +186,10 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     velocity = 0
     dirty = true
   }
-  function step(d: number) {
+  function step(d: number, wrap = true) {
     const p = travel ? target : current
-    if (d > 0 && p > 4.995) {
-      move(2)
+    if (d > 0 && p >= inquiryStop - 0.005) {
+      if (wrap) move(2)
       return
     }
     const next = d > 0 ? Math.floor(p + 0.005) + 1 : Math.ceil(p - 0.005) - 1
@@ -526,7 +526,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     (e) => {
       if (!ready || visit || e.button !== 0 || !e.isPrimary) return
       const button = e.target instanceof Element && e.target.closest('button')
-      if (button && (e.pointerType !== 'touch' || !button.matches('#break, #walk'))) return
+      if (button && (e.pointerType !== 'touch' || !button.closest('#controls'))) return
       const had = !menu.hidden
       hideMenu()
       drag = {
@@ -562,15 +562,16 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
         if (Math.hypot(dx, dy) < 5) return
         area.setPointerCapture(e.pointerId)
         drag.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x'
-        if (drag.touch && drag.axis === 'y' && dy > 0 && !stationary && atEnvelope()) {
-          // Consume this swipe, including the flick on release.
-          drag = null
-          move(1, true)
-          return
-        }
         drag.moved = true
-        // Take the camera where it is now, even midway through a menu move.
-        hold()
+        if (!drag.touch || drag.axis === 'x') hold()
+      }
+      if (drag.touch && drag.axis === 'y') {
+        // Commit once per swipe. The rest of the drag and its release cannot
+        // add momentum or carry the camera past the next invitation.
+        if (Math.abs(dy) < 32) return
+        drag = null
+        if (!travel || (target - current) * dy < 0) step(Math.sign(dy), false)
+        return
       }
       const distance = drag.axis === 'y' ? dy : dx
       const span =
@@ -595,7 +596,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
       if (gesture.moved) {
         if (stationary && Math.abs(gesture.last) > 32) move(mark + Math.sign(gesture.last))
         else if (gesture.touch && !reduced && !stationary && e.timeStamp - gesture.stamp < 85) {
-          // A short flick coasts a proportional distance, with no attraction to cards.
+          // Horizontal flicks keep their free movement.
           scrub(gesture.speed * 0.13 * Math.exp(-(e.timeStamp - gesture.stamp) / 60))
         }
         return

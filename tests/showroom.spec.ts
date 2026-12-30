@@ -216,7 +216,7 @@ test('a small forward scroll from Nocturne settles on How to inquire', async ({ 
 
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-  async function swipeUp(page: Page, cue?: '#break' | '#walk') {
+  async function swipeUp(page: Page, cue?: '#break' | '#walk' | '#preview') {
     let start = 520
     if (cue) {
       await expect(page.locator(cue)).toHaveCSS('opacity', '1')
@@ -225,15 +225,20 @@ test.describe('mobile', () => {
         return top + height / 2
       })
     }
+    await swipeBy(page, start, -200)
+  }
+
+  async function swipeBy(page: Page, start: number, delta: number) {
     const touch = await page.context().newCDPSession(page)
     for (const [type, y] of [
       ['touchStart', start],
-      ['touchMove', start - 70],
-      ['touchMove', start - 200],
+      ['touchMove', start + delta * 0.35],
+      ['touchMove', start + delta],
       ['touchEnd', 0],
     ] as const) {
       await touch.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] })
     }
+    await touch.detach()
   }
 
   test('swipes only move the tour after the silk has fallen', async ({ page }) => {
@@ -250,7 +255,7 @@ test.describe('mobile', () => {
     await expect(page.locator('body')).toHaveAttribute('data-position', '1.00000')
   })
 
-  test('the first upward swipe opens the seal in one step with reduced motion', async ({
+  test('each swipe opens the seal or advances exactly one card with reduced motion', async ({
     page,
   }) => {
     await open(page, 'three')
@@ -258,10 +263,34 @@ test.describe('mobile', () => {
     await swipeUp(page, '#break')
     await expect(page.locator('body')).toHaveAttribute('data-position', '1.00000')
     await expect(page.locator('#walk')).toHaveAccessibleName('swipe up to explore invitations')
+    await swipeUp(page, '#walk')
+    await expect(page.locator('body')).toHaveAttribute('data-position', '2.00000')
+    await expect(page.locator('#design')).toHaveText('The Chapel')
+    await swipeUp(page, '#preview')
+    await expect(page.locator('body')).toHaveAttribute('data-position', '3.00000')
+    await expect(page.locator('#design')).toHaveText('Olive Grove')
+    await swipeBy(page, 740, -680)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '4.00000')
+    await expect(page.locator('#design')).toHaveText('Nocturne')
+    await swipeUp(page)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '5.00000')
+    await swipeUp(page)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '5.00000')
+    await swipeBy(page, 240, 350)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '4.00000')
+    await expect(page.locator('#design')).toHaveText('Nocturne')
   })
 
-  test('swiping from the final card snaps to the inquiry with reduced motion', async ({ page }) => {
-    await open(page, 'three', '#night')
+  test('animated swipes settle on each invitation and stop at the inquiry', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.setViewportSize({ width: 320, height: 600 })
+    await open(page, 'three', '#chapel')
+    await swipeUp(page)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '3.00000')
+    await expect(page.locator('#design')).toHaveText('Olive Grove')
+    await swipeUp(page)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '4.00000')
+    await expect(page.locator('#design')).toHaveText('Nocturne')
     await swipeUp(page)
     await expect(page.locator('body')).toHaveAttribute('data-position', '5.00000')
     await expect(page.locator('#inquiry')).toBeVisible()
