@@ -1,0 +1,133 @@
+@font-face {
+  font-family: Cormorant;
+  src: url('../fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  font-style: italic;
+  src: url('../fonts/cormorant-garamond-latin-500-italic.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url('../fonts/manrope-latin-600-normal.woff2') format('woff2');
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  --wine: #762034;
+  --ivory: #fffbf6;
+  --ink: #302525;
+  --display: Cormorant, Georgia, serif;
+  --gutter: max(6vw, (100vw - 1420px)/2);
+  font:
+    15px/1.6 Manrope,
+    sans-serif;
+  color: var(--ink);
+  background: var(--ivory);
+  font-synthesis: none;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font: 400 3rem/1.06 var(--display);
+  letter-spacing: -0.035em;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.brand,
+.action {
+  display: inline-flex;
+  align-items: center;
+}
+.brand {
+  color: var(--wine);
+  font: 400 clamp(27px, 2.3vw, 38px)/1 var(--display);
+  gap: 10px;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.brand svg {
+  width: 1.32em;
+  height: auto;
+}
+.action {
+  background: var(--wine);
+  color: white;
+  gap: 20px;
+  padding: 15px 26px;
+  min-height: 50px;
+  font-size: 14px;
+  border-radius: 3px;
+}
+.action:focus-visible {
+  outline-color: var(--wine);
+}
+.action:hover {
+  filter: brightness(1.2);
+}
+.arrow {
+  flex: none;
+}
+.down {
+  transform: rotate(90deg);
+}
+.up {
+  transform: rotate(-90deg);
+}
+.left {
+  transform: rotate(180deg);
+}
+.diagonal {
+  transform: rotate(-45deg);
+}
+.kicker {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.21em;
+  color: var(--wine);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  a {
+    transition:
+      color 0.2s,
+      filter 0.2s;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --gutter: 5.5vw;
+  }
+  .brand {
+    font-size: 26px;
+    gap: 7px;
+  }
+  .action {
+    font-size: 13px;
+    padding: 14px 22px;
+  }
+}

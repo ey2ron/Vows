@@ -1,13 +1,23 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createServer, preview, type PreviewServer, type ViteDevServer } from 'vite'
 
+import { siteConfig } from '../vite.config.mjs'
+import { resolveSite } from '../scripts/sites.mjs'
+
 let server: PreviewServer | ViteDevServer
 test.beforeAll(async () => {
+  const config = siteConfig(resolveSite(['showroom', 'weddings']))
   const local = { host: '127.0.0.1', port: 0 }
   server =
     process.env.TEST_DEV === '1'
-      ? await (await createServer({ server: local })).listen()
-      : await preview({ preview: local })
+      ? await (
+          await createServer({
+            ...config,
+            configFile: false,
+            server: { ...config.server, ...local },
+          })
+        ).listen()
+      : await preview({ ...config, configFile: false, preview: local })
 })
 test.afterAll(async () => {
   await server?.close()

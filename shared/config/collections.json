@@ -1,0 +1,56 @@
+{
+  "weddings": {
+    "title": "Weddings",
+    "description": "From a chapel ceremony to a candlelit reception, explore three interactive wedding invitations.",
+    "ink": "#732e40",
+    "paper": "#f9f4ed",
+    "available": true,
+    "hostname": "weddings.chooseforever.ph",
+    "port": 5174
+  },
+  "birthdays": {
+    "title": "Birthdays",
+    "description": "Make a wish. A collection of playful invitations for first birthdays, milestone years and everything in between is on the way.",
+    "ink": "#8c3640",
+    "paper": "#fff2ea",
+    "available": false,
+    "hostname": "birthdays.chooseforever.ph",
+    "port": 5175
+  },
+  "debut": {
+    "title": "Debut",
+    "description": "Celebrate turning eighteen with invitations inspired by candlelit ballrooms, grand entrances and eighteen roses.",
+    "ink": "#77293c",
+    "paper": "#fff2f3",
+    "available": false,
+    "hostname": "debut.chooseforever.ph",
+    "port": 5176
+  },
+  "baptism": {
+    "title": "Baptism",
+    "description": "Invite your loved ones to a day of blessing with delicate designs inspired by white lilies and morning light.",
+    "ink": "#2d5873",
+    "paper": "#f1f7fb",
+    "available": false,
+    "hostname": "baptism.chooseforever.ph",
+    "port": 5177
+  },
+  "baby": {
+    "title": "Baby",
+    "description": "Share the little moments that change everything, from baby showers and gender reveals to newborn announcements.",
+    "ink": "#405743",
+    "paper": "#f5f6ec",
+    "available": false,
+    "hostname": "baby.chooseforever.ph",
+    "port": 5178
+  },
+  "corporate": {
+    "title": "Corporate",
+    "description": "Bring your guests together with refined invitations for company milestones, product launches and formal events.",
+    "ink": "#192f4a",
+    "paper": "#f1f4f7",
+    "available": false,
+    "hostname": "corporate.chooseforever.ph",
+    "port": 5179
+  }
+}

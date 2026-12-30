@@ -1,6 +1,9 @@
 node_modules/
 .codex/
-/docs/
+/docs/*
+!/docs/custom-client-websites.md
+!/docs/hosting.md
+!/docs/artwork.md
 dist/
 .vite/
 *.tsbuildinfo

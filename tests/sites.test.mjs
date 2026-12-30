@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
   mkdirSync,
+  symlinkSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -13,8 +14,19 @@ import {
 import { dirname, join, resolve } from 'node:path'
 import { repo, resolveSite } from '../scripts/sites.mjs'
 
-test('the default site is the showroom, and bad names never select a build target', () => {
-  assert.equal(resolveSite().root, join(repo, 'sites', 'showroom'))
+test('default, public targets and wedding compatibility alias', () => {
+  assert.equal(resolveSite().root, join(repo, 'sites', 'landing'))
+  assert.deepEqual(resolveSite(['showroom']), resolveSite(['showroom', 'weddings']))
+  const categories = ['weddings', 'birthdays', 'debut', 'baptism', 'baby', 'corporate']
+  categories.forEach((category, index) => {
+    const site = resolveSite(['showroom', category])
+    assert.equal(site.root, join(repo, 'sites', 'showrooms', category))
+    assert.equal(site.outDir, join(repo, 'dist', 'showrooms', category))
+    assert.equal(site.port, 5174 + index)
+  })
+})
+
+test('invalid selectors and reserved names cannot target a build', () => {
   for (const name of [
     '',
     '.',
@@ -28,9 +40,31 @@ test('the default site is the showroom, and bad names never select a build targe
     'www',
     'x'.repeat(64),
   ]) {
-    assert.throws(() => resolveSite(name), /Expected a lowercase site name/)
+    assert.throws(() => resolveSite([name]), /Expected/)
   }
-  assert.throws(() => resolveSite('absent', join(repo, 'tests')), /Missing site/)
+  for (const args of [
+    ['showroom', '../weddings'],
+    ['showroom', 'unknown'],
+    ['client', 'debut', 'weddings'],
+    ['client', 'baby', 'www'],
+    ['landing', 'extra'],
+    ['client', 'debut', 'bad/slug'],
+    ['client', 'baby', 'name', 'extra'],
+  ]) {
+    assert.throws(() => resolveSite(args), /Expected/)
+  }
+  assert.throws(() => resolveSite(['absent'], join(repo, 'tests')), /Missing site/)
+})
+
+test('refuse a linked build ancestor even if the final directory is absent', (t) => {
+  const scratch = join(repo, 'test-results')
+  mkdirSync(scratch, { recursive: true })
+  const base = mkdtempSync(join(scratch, 'links-'))
+  t.after(() => rmSync(base, { recursive: true, force: true }))
+  mkdirSync(join(base, 'dist'))
+  mkdirSync(join(base, 'other'))
+  symlinkSync(join(base, 'other'), join(base, 'dist', 'showrooms'), 'junction')
+  assert.throws(() => resolveSite(['showroom', 'weddings'], base), /regular directory/)
 })
 
 test('the client guide builds one wedding and leaves other sites untouched', (t) => {
@@ -48,6 +82,7 @@ test('the client guide builds one wedding and leaves other sites untouched', (t)
   }
   for (const file of [
     'vite.config.mjs',
+    'shared/config/collections.json',
     'scripts/site.mjs',
     'scripts/sites.mjs',
     'tsconfig.base.json',
@@ -67,7 +102,7 @@ test('the client guide builds one wedding and leaves other sites untouched', (t)
       match[2],
     ]),
   )
-  const site = 'sites/weddings/kentandmarie'
+  const site = 'sites/clients/weddings/kentandmarie'
   for (const file of [
     'index.html',
     'tsconfig.json',
@@ -79,19 +114,34 @@ test('the client guide builds one wedding and leaves other sites untouched', (t)
     write(site + '/' + file, files.get(file))
   }
   write(site + '/public/photo.txt', 'one wedding')
-  write('sites/weddings/sibling/src/main.tsx', 'intentionally invalid source')
-  write('sites/weddings/sibling/public/other.txt', 'belongs to sibling')
-  write('dist/sibling/index.html', 'keep wedding')
-  write('dist/showroom/index.html', 'keep showroom')
+  write('sites/clients/weddings/sibling/src/main.tsx', 'intentionally invalid source')
+  write('sites/clients/weddings/sibling/public/other.txt', 'belongs to sibling')
+  write('dist/clients/weddings/sibling/index.html', 'keep wedding')
+  write('dist/showrooms/weddings/index.html', 'keep showroom')
 
-  execFileSync(process.execPath, ['scripts/site.mjs', 'build', 'kentandmarie'], { cwd: project })
+  assert.deepEqual(
+    resolveSite(['kentandmarie'], project),
+    resolveSite(['client', 'weddings', 'kentandmarie'], project),
+  )
+  assert.throws(() => resolveSite(['client', 'baby', 'kentandmarie'], project), /already exists/)
+  execFileSync(
+    process.execPath,
+    ['scripts/site.mjs', 'build', 'client', 'weddings', 'kentandmarie'],
+    { cwd: project },
+  )
   const output = join(project, 'dist')
-  const built = join(output, 'kentandmarie')
+  const built = join(output, 'clients', 'weddings', 'kentandmarie')
   assert.match(readFileSync(join(built, 'index.html'), 'utf8'), /assets\/index-.*\.js/)
   const css = readdirSync(join(built, 'assets')).find((name) => name.endsWith('.css'))
   assert.match(readFileSync(join(built, 'assets', css), 'utf8'), /\.min-h-dvh/)
   assert.equal(readFileSync(join(built, 'photo.txt'), 'utf8'), 'one wedding')
   assert.throws(() => readFileSync(join(built, 'other.txt')), { code: 'ENOENT' })
-  assert.equal(readFileSync(join(output, 'sibling/index.html'), 'utf8'), 'keep wedding')
-  assert.equal(readFileSync(join(output, 'showroom/index.html'), 'utf8'), 'keep showroom')
+  assert.equal(
+    readFileSync(join(output, 'clients', 'weddings', 'sibling/index.html'), 'utf8'),
+    'keep wedding',
+  )
+  assert.equal(
+    readFileSync(join(output, 'showrooms', 'weddings/index.html'), 'utf8'),
+    'keep showroom',
+  )
 })

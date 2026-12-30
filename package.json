@@ -1,9 +1,13 @@
 {
-  "name": "wedding-showroom",
+  "name": "choose-forever",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:all": "node scripts/site.mjs dev --all",
+    "build:all": "node scripts/site.mjs build --all",
+    "preview:all": "node scripts/site.mjs preview --all",
+    "typecheck:all": "node scripts/site.mjs typecheck --all",
     "dev": "node scripts/site.mjs dev",
     "build": "node scripts/site.mjs build",
     "preview": "node scripts/site.mjs preview",

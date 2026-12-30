@@ -6,7 +6,7 @@ import bpy, json, math, sys, gzip, base64
 from pathlib import Path
 import numpy as np
 assert bpy.app.background
-D=Path(__file__).resolve().parents[1]/'sites'/'showroom'/'public'
+D=Path(__file__).resolve().parents[1]/'sites'/'showrooms'/'weddings'/'public'
 s=bpy.context.scene
 s.frame_set(216)
 objects=[];meshes=[];cache={};buf=bytearray()
