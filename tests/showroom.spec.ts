@@ -133,17 +133,33 @@ test('context loss while reading keeps the current invitation and RSVP usable', 
   await expect(page.locator('#still')).toHaveCSS('background-image', /night\.jpg/)
 })
 
-test('the falling fabric reveals the still image and accepts an early scroll', async ({ page }) => {
+test('silk is visible before fonts load and navigation waits for the full reveal', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.addInitScript(() => {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined })
   })
-  await page.goto(server.resolvedUrls!.local[0])
+  let releaseFont!: () => void
+  const waitForFont = new Promise<void>((resolve) => (releaseFont = resolve))
+  await page.route('**/pinyon-script-*.woff2', async (route) => {
+    await waitForFont
+    await route.continue()
+  })
+  await page.goto(server.resolvedUrls!.local[0], { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.loading #loader img')).toBeVisible()
+  await page.locator('#loader img').evaluate((img: HTMLImageElement) => img.decode())
+  await expect(page.locator('#loader')).toHaveText('')
+  await page.mouse.wheel(0, 100)
+  releaseFont()
   await expect(page.locator('.arriving #loader canvas')).toBeVisible()
   await expect(page.locator('#still')).toHaveCSS('background-image', /envelope\.jpg/)
   await page.mouse.wheel(0, 100)
+  await page.keyboard.press('PageDown')
   await expect(page.locator('#loader')).toBeHidden()
   await expect(page.locator('#loader canvas')).toHaveCount(0)
+  await expect(page.locator('body')).toHaveAttribute('data-position', '0.00000')
+  await page.mouse.wheel(0, 100)
   await expect(page.locator('#still')).toHaveCSS('background-image', /aisle\.jpg/)
   await expect(page.locator('#walk')).toBeVisible()
 })
@@ -219,6 +235,20 @@ test.describe('mobile', () => {
       await touch.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] })
     }
   }
+
+  test('swipes only move the tour after the silk has fallen', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined })
+    })
+    await page.goto(server.resolvedUrls!.local[0])
+    await expect(page.locator('.arriving #loader canvas')).toBeVisible()
+    await swipeUp(page)
+    await expect(page.locator('#loader')).toBeHidden()
+    await expect(page.locator('body')).toHaveAttribute('data-position', '0.00000')
+    await swipeUp(page)
+    await expect(page.locator('body')).toHaveAttribute('data-position', '1.00000')
+  })
 
   test('the first upward swipe opens the seal in one step with reduced motion', async ({
     page,

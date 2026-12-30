@@ -9,6 +9,35 @@
       content="Open the wax seal and explore three interactive wedding invitations in the Vows chapel."
     />
     <link rel="icon" href="data:," />
+    <style>
+      /* Show the resting silk before the app, fonts and WebGL are ready. */
+      #loader {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        overflow: hidden;
+        touch-action: none;
+      }
+      :is(.loading, .arriving) #loader {
+        display: block;
+      }
+      #loader img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #loader canvas + img {
+        display: none;
+      }
+    </style>
+    <noscript>
+      <style>
+        .loading #loader {
+          display: none;
+        }
+      </style>
+    </noscript>
     <link
       rel="preload"
       href="/assets/pinyon-script-latin-400-normal.woff2"
@@ -18,7 +47,10 @@
     />
   </head>
   <body class="loading">
-    <div id="root"></div>
+    <div id="loader" role="status" aria-label="Loading Vows">
+      <img src="/src/styles/silk.webp" alt="" fetchpriority="high" />
+    </div>
+    <div id="root" inert></div>
     <noscript>Enable JavaScript to explore the Vows invitation collection.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

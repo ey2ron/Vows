@@ -101,6 +101,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const arrivalDuration = reduced ? 180 : 1350
   const loader = el('loader')
+  const root = el('root')
   let blanket: Awaited<ReturnType<typeof createBlanket>> = null
   const entranceOffset = reduced ? 0 : 0.55
   let arrivalStart: number | undefined
@@ -169,6 +170,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     dirty = true
   }
   function move(to: number, opening = false) {
+    if (!ready) return
     hideMenu()
     hover = -1
     const destination = clamp(to),
@@ -322,6 +324,8 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
         blanket?.dispose()
         blanket = null
         arrivalStart = undefined
+        ready = true
+        root.inert = false
       } else if (!reduced) {
         blanket?.draw(Math.max(0, elapsed))
         entrance = entranceOffset * (1 - phase(elapsed, 0.18, 0.82)) * (1 - phase(current, 0, 0.1))
@@ -709,7 +713,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
         else blanket = fabric
       })
       .catch(() => {
-        // If the cloth renderer is unavailable, keep the accessible text loader.
+        // Keep the initial silk image if the cloth renderer is unavailable.
       })
     const index = designs.findIndex((d) => d.id === location.hash.slice(1))
     if (index !== -1) current = target = index + 2
@@ -745,7 +749,6 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     await fabricReady
     if (signal.aborted) return
     document.body.dataset.renderer = stationary ? 'still' : 'three'
-    ready = true
     document.body.dataset.visit = 'venue'
     canvas.addEventListener(
       'webglcontextlost',
@@ -786,6 +789,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     graphics.abort()
     cancelAnimationFrame(frame)
     canvas.remove()
+    root.inert = true
     if (dialog.open) dialog.close()
     area.inert = false
     area.style.removeProperty('--chrome-opacity')

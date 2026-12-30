@@ -1,6 +1,5 @@
-// Bake the raised satin stitches once, in cloth coordinates. The script and
-// caption share the weave's motion and never move independently of the silk.
-function embroidery(loader: HTMLElement) {
+// Bake the raised satin stitches once, in cloth coordinates.
+function embroidery() {
   const patch = document.createElement('canvas')
   const scale = 3
   const w = (patch.width = 360 * scale)
@@ -9,19 +8,13 @@ function embroidery(loader: HTMLElement) {
   ctx.scale(scale, scale)
   ctx.textAlign = 'center'
   ctx.translate(180, 92)
-  ctx.save()
   ctx.rotate(-0.074)
   ctx.font = '112px Script'
   ctx.letterSpacing = '-4px'
   ctx.lineWidth = 1.75
   ctx.lineJoin = 'round'
-  const name = loader.querySelector('div')!.textContent!
-  ctx.strokeText(name, -4, 21)
-  ctx.fillText(name, -4, 21)
-  ctx.restore()
-  ctx.font = '12px Sans'
-  ctx.letterSpacing = '2.5px'
-  ctx.fillText(loader.querySelector('span')!.textContent!.toUpperCase(), 0, 62)
+  ctx.strokeText('Vows', -4, 21)
+  ctx.fillText('Vows', -4, 21)
 
   const ink = ctx.getImageData(0, 0, w, h)
   const mask = ink.data.slice()
@@ -30,7 +23,6 @@ function embroidery(loader: HTMLElement) {
     for (let x = 8; x < w - 8; x++) {
       const i = 4 * (w * y + x)
       if (!mask[i + 3]) continue
-      const caption = y > 139 * scale
       // Alternating strands follow the turns of the pen. A beveled edge
       // catches light at the upper left and darkens at the needle holes.
       const edge = coverage(i + 4 * (w + 1)) - coverage(i - 4 * (w + 1))
@@ -39,9 +31,9 @@ function embroidery(loader: HTMLElement) {
       const thread = 0.5 + 0.5 * Math.cos(stitch * 0.94)
       const gloss = 0.5 + 0.5 * Math.sin(x * 0.032 - y * 0.046)
       const light = 49 * edge + 24 * relief + thread ** 2 * (50 + 72 * gloss) - 20
-      ink.data[i] = (caption ? 119 : 116) + light
-      ink.data[i + 1] = (caption ? 84 : 21) + light * 0.87
-      ink.data[i + 2] = (caption ? 52 : 38) + light * 0.8
+      ink.data[i] = 116 + light
+      ink.data[i + 1] = 21 + light * 0.87
+      ink.data[i + 2] = 38 + light * 0.8
     }
   }
   ctx.putImageData(ink, 0, 0)
@@ -55,7 +47,7 @@ function embroidery(loader: HTMLElement) {
 }
 
 // Without WebGL, paint the same thread texture on a softly curved sheet.
-function flatSilk(patch: HTMLCanvasElement) {
+function flatSilk(patch: HTMLCanvasElement, silk: HTMLImageElement) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
   function draw(t: number) {
@@ -70,6 +62,7 @@ function flatSilk(patch: HTMLCanvasElement) {
     const bend = Math.sin(Math.PI * t) ** 2 * Math.min(w, h)
     ctx.setTransform(dpi, 0, 0, dpi, 0, 0)
     ctx.clearRect(0, 0, w, h)
+    ctx.save()
     ctx.translate(0, fall)
     ctx.beginPath()
     ctx.moveTo(0, -0.06 * h)
@@ -83,31 +76,35 @@ function flatSilk(patch: HTMLCanvasElement) {
     )
     ctx.lineTo(w, h)
     ctx.lineTo(0, h)
-    const silk = ctx.createLinearGradient(0, 0, w, 0.44 * h)
-    silk.addColorStop(0, '#e6ded3')
-    silk.addColorStop(0.22, '#fffdf8')
-    silk.addColorStop(0.42, '#efeae2')
-    silk.addColorStop(0.7, '#fffcf6')
-    silk.addColorStop(0.83, '#e8e2d8')
-    silk.addColorStop(1, '#fffdf6')
-    ctx.fillStyle = silk
-    ctx.fill()
+    ctx.clip()
+    const cover = Math.max(w / silk.naturalWidth, h / silk.naturalHeight)
+    const sw = silk.naturalWidth * cover
+    const sh = silk.naturalHeight * cover
+    ctx.drawImage(silk, (w - sw) / 2, (h - sh) / 2, sw, sh)
     const s = Math.min(1.18, w / 420, h / 350)
     ctx.translate(w / 2, h / 2 + 0.04 * bend)
     ctx.rotate((-0.08 * bend) / w)
     ctx.drawImage(patch, -180 * s, -92 * s, 360 * s, 184 * s)
+    ctx.restore()
   }
   draw(0)
   return { canvas, draw, dispose() {} }
 }
 
 export async function createBlanket(loader: HTMLElement, signal: AbortSignal) {
-  await Promise.all([document.fonts.load('112px Script'), document.fonts.load('11px Sans')])
+  const [silk] = await Promise.all([
+    window.WebGL2RenderingContext ? import('./silk') : null,
+    document.fonts.load('112px Script'),
+  ])
   if (signal.aborted) return null
-  const patch = embroidery(loader)
-  const silk = window.WebGL2RenderingContext ? await import('./silk') : null
-  if (signal.aborted) return null
-  const sheet = silk?.createSilk(patch) ?? flatSilk(patch)
+  const patch = embroidery()
+  let sheet = silk?.createSilk(patch)
+  if (!sheet) {
+    const image = loader.querySelector('img')!
+    await image.decode()
+    if (signal.aborted) return null
+    sheet = flatSilk(patch, image)
+  }
   const { canvas } = sheet
   canvas.setAttribute('aria-hidden', 'true')
   loader.prepend(canvas)

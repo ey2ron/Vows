@@ -62,7 +62,6 @@ export function Showroom() {
               <button
                 key={design.id}
                 aria-current={mark === i + 2}
-                data-num={String(i + 1).padStart(2, '0')}
                 onClick={() => tour.current?.move(i + 2)}
               >
                 {design.title}
@@ -70,11 +69,7 @@ export function Showroom() {
             ))}
           </nav>
         </header>
-        <div id="loader" role="status" className="flex-col items-center justify-center">
-          <div>Vows</div>
-          <span></span>
-        </div>
-        <nav id="route" aria-label="Venue navigation" hidden={!showNav}>
+        <nav id="route" aria-label="Venue navigation" hidden={!showNav || menuOpen}>
           {stops.slice(1).map((label, i) => (
             <button
               key={label}

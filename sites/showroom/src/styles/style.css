@@ -90,8 +90,7 @@ body.evening {
 #room,
 #sky,
 #shade,
-#still,
-#loader {
+#still {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -161,8 +160,7 @@ body.evening {
 .demobar button,
 .action,
 label,
-.micro,
-#loader span {
+.micro {
   font:
     12px/1.4 Sans,
     sans-serif;
@@ -184,47 +182,64 @@ label,
 #list {
   position: absolute;
   right: 0;
-  top: calc(100% + 12px);
-  width: min(292px, 85vw);
-  padding: 9px 22px;
-  background: #fffdf7f5;
-  backdrop-filter: blur(24px);
-  border: 1px solid #9c744738;
-  box-shadow: 0 19px 55px #3727222e;
-  color: var(--ink);
-  animation: arrive 0.32s both;
+  top: calc(100% + 6px);
+  width: max-content;
+  text-shadow:
+    0 1px 4px var(--ivory),
+    0 0 12px var(--ivory);
+}
+/* Soften the print beneath the names without drawing a panel around them. */
+#list:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -48px -60px;
+  pointer-events: none;
+  backdrop-filter: blur(9px);
+  mask-image: radial-gradient(ellipse closest-side, black 63%, transparent);
 }
 #list button {
   display: flex;
   align-items: center;
-  gap: 18px;
+  justify-content: flex-end;
+  gap: 14px;
   width: 100%;
-  padding: 16px 0;
-  font: italic 25px Display;
-  white-space: nowrap;
-}
-#list button + button {
-  border-top: 1px solid #59302729;
-}
-#list button:before {
-  content: attr(data-num);
-  font: 10px Sans;
-  color: #885737;
+  min-height: clamp(44px, 6vh, 52px);
+  padding-right: 6px;
+  font:
+    italic clamp(22px, 2vw, 26px)/1.2 Display,
+    serif;
+  text-shadow: inherit;
 }
 #list button:after {
-  content: '↗';
-  font: 17px Georgia;
-  margin-left: auto;
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  transform: rotate(45deg) scale(0);
 }
-#list button:hover,
-#list button[aria-current='true'] {
+#list button:is(:hover, :focus-visible, [aria-current='true']) {
   color: var(--wine);
 }
-#loader {
-  z-index: 5;
-  display: none;
-  gap: 18px;
-  pointer-events: none;
+#list button:is(:hover, :focus-visible, [aria-current='true']):after {
+  transform: rotate(45deg);
+}
+.evening #list {
+  text-shadow:
+    0 1px 4px #171126,
+    0 0 12px #171126;
+}
+.evening #list button,
+.evening #jump {
+  color: var(--chrome);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #list {
+    animation: arrive 0.24s both;
+  }
+  #list button:after {
+    transition: transform 0.2s;
+  }
 }
 #loader canvas {
   position: absolute;
@@ -233,35 +248,12 @@ label,
   height: 100%;
   filter: drop-shadow(0 -6px 10px #41220e38);
 }
-#loader div {
-  font:
-    clamp(72px, min(26vw, 32vh), 132px)/1 Script,
-    cursive;
-  letter-spacing: -0.04em;
-  transform: rotate(-4deg);
-  color: var(--wine);
-}
-#loader canvas ~ * {
-  opacity: 0;
-}
-#loader:not(:has(canvas)) {
-  background: var(--ivory);
-}
-:is(.loading, .arriving) #loader {
-  display: flex;
-}
 .loading :is(#head, #controls, #controls button, #route) {
   visibility: hidden;
   transition: none;
 }
 .loading :is(#room, #still) {
   opacity: 0;
-}
-#loader span {
-  text-transform: uppercase;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
   .arriving:not(.opening) :is(#head, #controls, #route) {
