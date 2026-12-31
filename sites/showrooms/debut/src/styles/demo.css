@@ -1,0 +1,618 @@
+#demo {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  width: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+#demo::backdrop {
+  background: transparent;
+}
+#site {
+  --tint: color-mix(in srgb, var(--paper) 91%, var(--ink));
+  color: var(--ink);
+  font:
+    clamp(19px, 1.56vw, 24px)/1.47 Display,
+    serif;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#site :is(button, a) {
+  min-height: 44px;
+  padding: 9px 5px;
+  display: inline-grid;
+  align-items: center;
+}
+#site :is(button, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.guestHead {
+  position: fixed;
+  z-index: 4;
+  inset: 0 0 auto;
+  padding: max(6px, env(safe-area-inset-top)) var(--side) 5px;
+  font: 12px Sans;
+  opacity: var(--nav);
+}
+.guestHead em {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: italic 22px Display;
+}
+#demo.reading .guestHead {
+  background: var(--paper);
+  border-bottom: 1px solid var(--foil);
+}
+.cover {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+}
+.cover .more {
+  position: absolute;
+  bottom: max(2.5dvh, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  left: 50%;
+  opacity: var(--more);
+  font: italic clamp(18px, 1.73vw, 27px) Display;
+  white-space: nowrap;
+}
+.facsimile {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 40% 35%, var(--paper), var(--tint));
+  opacity: var(--still-cover, 1);
+  display: grid;
+  place-items: center;
+}
+.facsimile canvas {
+  width: min(82.66vw, 49.86dvh);
+}
+.story {
+  background: var(--paper);
+}
+.story section {
+  padding: clamp(74px, 10vw, 160px) 7vw;
+  position: relative;
+}
+#site h1,
+#site h2,
+#site h3 {
+  font: normal clamp(46px, 5.5vw, 112px)/1.04 Display;
+  margin: 0.34em 0;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+#site h3 {
+  font-size: clamp(29px, 3.2vw, 50px);
+}
+#site p {
+  margin: 1em auto;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+#site small,
+#site form label,
+#site .filmnav span {
+  display: block;
+  font: 11px/1.6 Sans;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.story .letter,
+.story .gallery,
+.story #plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7vw;
+  min-height: 90dvh;
+}
+.photo {
+  width: 100%;
+  aspect-ratio: 2/3;
+  background-size: 301% auto;
+  background-repeat: no-repeat;
+  max-width: 480px;
+  margin: auto;
+  background-color: var(--tint);
+}
+#site .unfold,
+#site .place a,
+#change,
+#returnToVenue {
+  font: 14px Sans;
+  border-bottom: 1px solid;
+}
+.countdown {
+  gap: clamp(13px, 2.2vw, 52px);
+  margin-top: 2em;
+  font: clamp(32px, 3.5vw, 64px)/1 Display;
+  font-variant-numeric: tabular-nums;
+}
+#site .countdown small {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+}
+#plan,
+.gallery {
+  background: var(--tint);
+}
+#site .program {
+  font-size: clamp(18px, 1.48vw, 24px);
+}
+.program button,
+.traditionTabs button {
+  font: 13px Sans;
+  border-bottom: 1px solid transparent;
+}
+.program button[aria-pressed='true'],
+.traditionTabs button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+.program ol {
+  list-style: none;
+  padding: 0;
+  text-align: left;
+  margin: 25px auto 0;
+  max-width: 480px;
+}
+.program li {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  padding: 10px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1.2em;
+}
+.program time {
+  font: 12px Sans;
+  min-width: 5em;
+}
+.wardrobe {
+  padding: 22px 0 2em;
+}
+.wardrobe button {
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff5c;
+  margin-bottom: 1em;
+}
+.wardrobe button[aria-pressed='true'] {
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+.traditionTabs {
+  gap: 5px 2.5vw;
+  margin-bottom: 2em;
+}
+.dedication {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 600px;
+  margin: 2em auto;
+  padding: 1.15em 0;
+  border-block: 1px solid var(--foil);
+}
+.dedication strong {
+  display: block;
+  font: italic clamp(27px, 3vw, 56px) Display;
+}
+#site .dedication button,
+#site .filmnav button {
+  width: 45px;
+  font: 25px Display;
+}
+.eighteen {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  max-width: 540px;
+  margin: auto;
+}
+.eighteen button {
+  opacity: 0.62;
+  font-size: 24px;
+}
+.eighteen button[aria-pressed='true'] {
+  opacity: 1;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
+}
+#site .gallery .frame {
+  display: block;
+  width: 100%;
+  padding: 0;
+  touch-action: pan-y;
+}
+.filmnav {
+  gap: 22px;
+}
+#reply form {
+  margin: 3em auto 2em;
+  max-width: 450px;
+  text-align: left;
+  display: grid;
+  gap: 27px;
+}
+#reply :is(input, select, textarea) {
+  display: block;
+  font: 19px Display;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 3px;
+  margin-top: 5px;
+}
+#reply select {
+  background: var(--paper);
+}
+#site #reply form button {
+  color: var(--paper);
+  background: var(--ink);
+  font: 14px Sans;
+  min-height: 50px;
+}
+#reply p {
+  font-size: 17px;
+}
+#response {
+  margin-bottom: 26px;
+}
+#response blockquote {
+  font-style: italic;
+  max-width: 480px;
+  margin: auto;
+}
+.blush .story {
+  --paper: #fff2e7;
+  --tint: #f4d8d0;
+  background: radial-gradient(ellipse at top, #fff6f2, #efc6c2);
+}
+.blush .photo {
+  border-radius: 50% 50% 8px 8px;
+  outline: 1px solid var(--foil);
+  outline-offset: 10px;
+}
+#demo.blush :is(h1, h2) {
+  font-family: Script;
+  letter-spacing: 0;
+  line-height: 1.17;
+}
+.blush .words:before,
+.blush .honors:after {
+  content: '❧';
+  display: block;
+  font-size: 66px;
+  color: var(--foil);
+}
+.blush #reply form button {
+  border-radius: 26px;
+}
+.petal-pearl .story {
+  text-align: left;
+  background: #fffbf4;
+}
+.petal-pearl .letter .words {
+  order: -1;
+}
+#demo.petal-pearl :is(h1, h2) {
+  font-family: Display;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: clamp(32px, 4.4vw, 96px);
+}
+.petal-pearl .gallery {
+  background: var(--ink);
+  color: var(--paper);
+}
+.petal-pearl .story #plan {
+  border-block: 1px solid var(--foil);
+  min-height: 70dvh;
+}
+.petal-pearl :is(.honors, #reply) {
+  text-align: center;
+}
+.petal-pearl .eighteen button {
+  font: 14px Sans;
+}
+.scarlet .story {
+  --paper: #3b0718;
+  background: radial-gradient(ellipse at center, #70142a, #300816);
+}
+.scarlet .photo {
+  border: 7px double var(--foil);
+  padding: 0;
+}
+.scarlet .story section:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 28px;
+  border: 4px double var(--foil);
+}
+#demo.scarlet :is(h1, h2) {
+  color: var(--foil);
+  font-size: clamp(34px, 4.5vw, 80px);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.scarlet .words:before {
+  content: '♛';
+  font-size: 68px;
+  color: var(--foil);
+}
+.scarlet .dedication {
+  border-block: 3px double var(--foil);
+}
+.moonlit-bloom .story {
+  background:
+    radial-gradient(ellipse at 30% 33%, #594264, transparent 48%), linear-gradient(#222541, #12142a);
+}
+.moonlit-bloom :is(.gallery, #plan) {
+  background: transparent;
+}
+.moonlit-bloom .photo {
+  border-radius: 50%;
+}
+.moonlit-bloom .words:before,
+.moonlit-bloom .place:before {
+  content: '✧ · ☾ · ✧';
+  font: 56px Display;
+  color: var(--foil);
+}
+#demo.moonlit-bloom h2 {
+  font-style: italic;
+}
+.moonlit-bloom .eighteen button {
+  color: #f3daae;
+  text-shadow: 0 0 9px gold;
+}
+.moonlit-bloom .eighteen button:nth-child(even) {
+  transform: translateY(20px);
+}
+.moonlit-bloom .eighteen button[aria-pressed='true'] {
+  color: #331635;
+}
+.midnight-rose .story {
+  background: #0d0b0d;
+}
+.midnight-rose .story .letter {
+  min-height: 100dvh;
+  padding: 0;
+  gap: 0;
+  text-align: left;
+  background: #0b080c;
+}
+.midnight-rose .words {
+  padding: 8vw 6vw;
+}
+.midnight-rose .letter .photo {
+  height: 100%;
+  min-height: 100dvh;
+  max-width: none;
+  aspect-ratio: auto;
+  background-size: max(301%, 202dvh) auto;
+}
+#demo.midnight-rose :is(h1, h2) {
+  font-size: clamp(40px, 5.1vw, 94px);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--foil);
+}
+.midnight-rose .story #plan {
+  background: #19121b;
+}
+.midnight-rose .countdown {
+  justify-content: flex-start;
+}
+@media (max-width: 750px) {
+  .guestHead em {
+    display: none;
+  }
+  .story .letter,
+  .story .gallery,
+  .story #plan,
+  .midnight-rose .story .letter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 46px;
+    min-height: auto;
+  }
+  .story section {
+    padding: 84px 8vw;
+  }
+  .story .photo {
+    max-width: 340px;
+  }
+  .story .words,
+  .story .gallery > div {
+    max-width: 455px;
+    margin: auto;
+  }
+  .scarlet .story section:before {
+    inset: 13px;
+  }
+  .eighteen {
+    grid-template-columns: repeat(6, 1fr);
+    max-width: 320px;
+  }
+  .midnight-rose .letter .photo {
+    background-size: 301% auto;
+    height: auto;
+    aspect-ratio: 2/3;
+    min-height: auto;
+  }
+  .midnight-rose .words {
+    padding: 0 8vw 10vh;
+  }
+  .midnight-rose .story .letter {
+    padding-top: 56px;
+  }
+  #site .program li {
+    gap: 0.5em;
+  }
+  .traditionTabs {
+    gap: 5px;
+  }
+  #site .traditionTabs button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 480px) {
+  .guestHead {
+    padding: 0 16px;
+  }
+  .cover .more {
+    bottom: 0;
+  }
+  .guestHead em {
+    display: none;
+  }
+  .midnight-rose .letter .photo {
+    aspect-ratio: 2/3;
+    height: auto;
+  }
+}
+
+.moonlit-bloom .photo {
+  aspect-ratio: 1;
+  border: 1px solid var(--foil);
+  outline: 1px solid var(--foil);
+  outline-offset: 8px;
+}
+@media (min-width: 751px) {
+  .midnight-rose .letter .photo {
+    background-position-y: top !important;
+  }
+}
+
+.blush .personal {
+  background: #fffbf5;
+  box-shadow: 0 14px 35px #6b3c4724;
+  padding: 1em 1.4em;
+  margin: 18px 0;
+  transform-origin: top;
+  animation: letter 0.65s ease-out;
+}
+@keyframes letter {
+  from {
+    transform: perspective(600px) rotateX(-74deg);
+    opacity: 0.1;
+  }
+}
+.blush .personal span {
+  font: 36px Script;
+}
+.proofs {
+  gap: 8px;
+}
+#site .proofs button {
+  width: 25%;
+  padding: 5px;
+}
+.proofs button[aria-pressed='true'] {
+  outline: 1px solid currentColor;
+}
+#site .crest {
+  margin-top: 1em;
+  background: radial-gradient(circle at 49% 30%, #a42e40, #590a17 66%);
+  border-radius: 50%;
+  border: 5px double var(--foil);
+  width: 105px;
+  aspect-ratio: 1;
+  box-shadow: 0 5px 12px #18011480;
+  font: italic 19px Display;
+  transition: transform 0.4s;
+}
+#site .crest[aria-expanded='true'] {
+  transform: rotate(-9deg);
+}
+.moonlit-bloom .eighteen {
+  position: relative;
+  display: block;
+  width: min(100%, 535px);
+  height: clamp(296px, 36vw, 396px);
+  margin: auto;
+}
+.moonlit-bloom .eighteen svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+}
+#site .eighteen button[style] {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  opacity: 1;
+}
+#site .eighteen button[style][aria-pressed='true'] {
+  color: #ffdda4;
+  border: 1px solid;
+  box-shadow: 0 0 37px #ffcc8877;
+  font-size: 32px;
+}
+#site .gala {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  padding: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.gala span {
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 12px Sans;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  background: #120916a8;
+  padding: 14px;
+}
+.toast blockquote {
+  font: italic clamp(32px, 4vw, 70px)/1.2 Display;
+  margin: 1em auto;
+  max-width: 19em;
+  color: var(--foil);
+}
+@media (min-width: 751px) {
+  .midnight-rose .letter .photo {
+    min-height: 0;
+    aspect-ratio: 2/3;
+    height: auto;
+    width: 100%;
+  }
+  .midnight-rose .gala {
+    max-height: 120dvh;
+  }
+  .midnight-rose .letter {
+    overflow: hidden;
+  }
+}
+@media (min-width: 751px) and (max-aspect-ratio: 4/3) {
+  .midnight-rose .story .letter {
+    min-height: 0;
+  }
+  .midnight-rose .letter .photo {
+    background-size: 301% auto;
+  }
+}

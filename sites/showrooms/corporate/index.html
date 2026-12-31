@@ -2,21 +2,57 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Corporate · Coming soon · Choose Forever</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>On the Agenda · Corporate · Choose Forever</title>
     <meta
       name="description"
-      content="Bring your guests together with refined invitations for company milestones, product launches and formal events."
+      content="Clip your guest pass and visit five corporate invitations in a sunlit conference hall."
     />
     <meta name="robots" content="noindex" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23721e30' d='M2 7h36v26H2z'/%3E%3Cpath fill='none' stroke='%23fff8ef' stroke-width='2' d='m2 8 18 13L38 8'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        background: #14383b;
+      }
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: #14383b;
+        transition: opacity 0.48s;
+      }
+      #loader img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .arriving #loader {
+        opacity: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader {
+          transition: none;
+        }
+      }
+    </style>
   </head>
-  <body>
-    <div id="root"></div>
-    <noscript>Enable JavaScript to explore Choose Forever invitations.</noscript>
+  <body class="loading">
+    <div id="loader" role="status" aria-label="Preparing the conference hall">
+      <picture
+        ><source media="(max-aspect-ratio:77/100)" srcset="/assets/pass-phone.jpg" />
+        <source media="(min-aspect-ratio:198/100)" srcset="/assets/pass-wide.jpg" />
+        <img src="/assets/pass.jpg" alt="" fetchpriority="high"
+      /></picture>
+    </div>
+    <div id="root" inert aria-busy="true"></div>
+    <noscript
+      ><style>
+        #loader {
+          display: none;
+        }</style
+      >Enable JavaScript to explore the conference hall.</noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

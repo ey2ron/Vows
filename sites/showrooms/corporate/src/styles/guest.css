@@ -1,0 +1,554 @@
+#demo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overscroll-behavior: contain;
+  background: none;
+  color: inherit;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.invitation {
+  color: var(--ink);
+  --line: color-mix(in srgb, var(--ink) 28%, transparent);
+  --display: 500 clamp(46px, 6vw, 84px)/1.02 Cormorant, serif;
+  --body: 500 clamp(20px, 2.3vw, 30px)/1.45 Cormorant, serif;
+}
+.invitation .cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+#demo:not(.printed) .cover {
+  background: var(--stock);
+  opacity: var(--still-cover, 0);
+}
+.cover .ink {
+  height: min(84dvh, 131.6vw);
+  max-width: 94vw;
+}
+.guest-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+  padding: max(12px, env(safe-area-inset-top)) 4vw 12px;
+  opacity: var(--nav);
+  font-size: 13px;
+}
+.guest-nav button {
+  padding: 10px 0;
+}
+.reading .guest-nav {
+  background: var(--stock);
+  border-bottom: 1px solid var(--line);
+}
+.margin-note {
+  display: none;
+}
+@media (min-aspect-ratio: 13/10) and (min-width: 830px) {
+  .margin-note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20vw;
+    opacity: var(--rule);
+    font-size: clamp(15px, 1.45vw, 25px);
+    line-height: 1.25;
+  }
+  .margin-note.day {
+    left: 5vw;
+  }
+  .margin-note.location {
+    right: 5vw;
+    text-align: right;
+    align-items: flex-end;
+  }
+  .margin-note .caps {
+    font: 600 10px Manrope;
+    letter-spacing: 0.2em;
+  }
+  .margin-note button {
+    border-top: 1px solid var(--line);
+    padding: 12px 0;
+    font: 600 13px Manrope;
+    min-width: 70%;
+    text-align: inherit;
+  }
+  .breakfast .margin-note,
+  .legacy .margin-note {
+    font: italic 500 clamp(24px, 2.3vw, 38px)/1.05 Cormorant;
+  }
+  .workshop .margin-note,
+  .unveil .margin-note {
+    font-family: monospace;
+  }
+  .keynote .margin-note .caps,
+  .legacy .margin-note .caps {
+    color: var(--accent);
+  }
+}
+.more {
+  position: absolute;
+  bottom: max(1.2dvh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: var(--more);
+  font-size: 13px;
+  padding: 9px 17px;
+  white-space: nowrap;
+}
+.pages {
+  background: var(--stock);
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+.pages section,
+.pages footer {
+  width: min(86%, 990px);
+  margin: auto;
+  padding: clamp(60px, 10vw, 128px) 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 64px;
+  outline: none;
+}
+.pages h2 {
+  font: var(--display);
+  margin: 24px 0;
+  letter-spacing: -0.04em;
+}
+.pages h3 {
+  font:
+    500 clamp(30px, 3.7vw, 48px)/1.1 Cormorant,
+    serif;
+  margin-bottom: 12px;
+}
+.pages p {
+  font: var(--body);
+  text-wrap: pretty;
+  max-width: 40em;
+  margin: 1em 0;
+}
+.pages .caps,
+.pages strong,
+.pages time,
+.pages a,
+.pages button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.pages a,
+.pages .edit,
+.pages button[aria-pressed] {
+  display: inline-block;
+  border-bottom: 1px solid;
+  padding: 8px 0;
+  margin-right: 23px;
+  font:
+    600 14px Manrope,
+    sans-serif;
+}
+.pages button[aria-pressed='false'] {
+  border-color: transparent;
+  opacity: 0.76;
+}
+.pages button:hover,
+.pages a:hover,
+.guest-nav button:hover,
+.more:hover {
+  filter: brightness(1.18);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.pages .when {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 54px;
+}
+.count button {
+  font: 600 13px Manrope;
+  border-bottom: 1px dashed;
+  margin-bottom: 13px;
+}
+.count time {
+  font-size: clamp(24px, 3vw, 42px);
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  gap: 22px;
+}
+.count small {
+  display: block;
+  font: 600 11px Manrope;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.pages details {
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 4px;
+  text-align: left;
+}
+.pages summary {
+  display: flex;
+  gap: clamp(17px, 4vw, 60px);
+  align-items: baseline;
+  padding: 22px 0;
+  list-style: none;
+  font-size: clamp(15px, 2vw, 22px);
+}
+.pages summary::-webkit-details-marker {
+  display: none;
+}
+.pages summary:after {
+  content: '+';
+  margin-left: auto;
+}
+.pages details[open] summary:after {
+  content: '−';
+}
+.pages details p,
+.pages #reply > p,
+.pages .ticket p {
+  font:
+    600 clamp(15px, 1.4vw, 18px)/1.65 Manrope,
+    sans-serif;
+  margin: 0 0 20px;
+}
+.pages details button {
+  margin: 0 0 19px;
+}
+.pages .details h3 {
+  margin-top: 60px;
+}
+.pages #reply {
+  width: min(86%, 620px);
+}
+.pages fieldset {
+  padding: 0;
+  border: 0;
+  margin: 24px 0;
+}
+.pages legend {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.pages form {
+  text-align: left;
+}
+.pages label {
+  margin: 20px 0;
+  font:
+    600 14px Manrope,
+    sans-serif;
+}
+.pages input,
+.pages textarea,
+.pages select {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 14px;
+  accent-color: var(--accent);
+}
+.pages input::placeholder {
+  color: currentColor;
+  opacity: 0.55;
+}
+.pages option {
+  background: var(--stock);
+  color: var(--ink);
+}
+.pages .selection {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+.selection input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.selection small {
+  margin-left: auto;
+}
+.pages .action {
+  background: var(--ink);
+  color: var(--stock);
+  padding: 18px 26px;
+}
+.pages footer,
+.ticket,
+.salon,
+.listening,
+.heritage {
+  text-align: center;
+}
+.ticket {
+  border: 1px solid var(--accent);
+  padding: 36px 14px;
+  margin: 35px auto 15px;
+  max-width: 390px;
+}
+.ticket img {
+  display: block;
+  margin: 24px auto;
+}
+.ticket h3 {
+  margin-top: 20px;
+}
+.pages .ticket p {
+  margin: 12px auto;
+}
+.salon {
+  outline: 1px solid var(--accent);
+  outline-offset: -15px;
+  background: #14383b;
+  color: #fff4df;
+  --accent: #e1b976;
+}
+.salon p {
+  width: 80%;
+  margin: 22px auto;
+}
+.salon .signature {
+  font-style: italic;
+}
+.faculty {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  gap: 7%;
+}
+.headshot {
+  background: url(/assets/faculty.png) 0 0/200% 200%;
+  aspect-ratio: 1;
+}
+.keynote .invitation,
+.workshop .invitation,
+.unveil .invitation {
+  --display: 600 clamp(39px, 6.9vw, 97px)/0.99 Arial, sans-serif;
+  --body: 400 clamp(18px, 2vw, 25px)/1.56 Arial, sans-serif;
+}
+.keynote .pages h3,
+.workshop .pages h3,
+.unveil .pages h3 {
+  font-family: Arial, sans-serif;
+  letter-spacing: -0.044em;
+}
+.keynote .program summary time {
+  font-size: 1.45em;
+}
+.keynote .program details[open] {
+  border-color: var(--accent);
+}
+.unveil .program summary {
+  font-family: monospace;
+}
+.unveil .program summary time {
+  border-left: 2px solid;
+  padding-left: 16px;
+}
+.breakfast .pages #welcome {
+  text-align: center;
+  width: min(86%, 790px);
+}
+.breakfast .pages #welcome h2 {
+  font-style: italic;
+}
+.breakfast .program {
+  width: min(86%, 760px);
+}
+.breakfast .program summary,
+.legacy .program summary {
+  font: 500 clamp(24px, 3vw, 40px)/1.1 Cormorant;
+}
+.breakfast .program time,
+.legacy .program time {
+  font: 600 14px Manrope;
+}
+.keynote .headshot {
+  border-radius: 50%;
+}
+.keynote .pages h2 {
+  text-transform: uppercase;
+  letter-spacing: -0.063em;
+}
+.keynote #welcome h2 {
+  color: var(--accent);
+}
+.keynote .faculty h2 {
+  font-size: clamp(36px, 4.9vw, 69px);
+}
+.workshop .program .filters {
+  margin-bottom: 25px;
+}
+.workshop .program details {
+  border-block-start: 2px solid var(--ink);
+}
+.workshop .program details time {
+  background: #afcfbe;
+  padding: 10px;
+  color: var(--ink);
+}
+.workshop .program details:nth-of-type(even) time {
+  background: #99cdee;
+}
+.workshop .program details:nth-of-type(3n) time {
+  background: #eea270;
+}
+.workshop .caps,
+.workshop time,
+.unveil time,
+.unveil .caps {
+  font-family: monospace;
+  font-size: 14px;
+}
+.workshop .skills p {
+  display: flex;
+  align-items: center;
+  font: bold clamp(18px, 2.6vw, 32px)/1.3 Arial;
+  letter-spacing: -0.03em;
+  max-width: none;
+  gap: 24px;
+}
+.skills p span {
+  padding: 20px;
+  background: #ee8c50;
+}
+.skills p + p span {
+  background: #82c0ec;
+}
+.skills p + p + p span {
+  background: #87b493;
+}
+.workshop .selection:has(:checked) {
+  background: #bce4d5;
+}
+.workshop .faculty .headshot {
+  box-shadow: 12px 12px #ee8c50;
+}
+.unveil .invitation {
+  --display: 400 clamp(35px, 5vw, 70px)/1.1 Arial, sans-serif;
+}
+.unveil .listening {
+  background: #11181d;
+  padding: 0 0 66px;
+}
+.speaker {
+  overflow: hidden;
+  position: relative;
+}
+.speaker img {
+  display: block;
+  width: 100%;
+  transition:
+    filter 1.4s,
+    transform 1.6s;
+}
+.speaker.veiled img {
+  filter: brightness(0.25) blur(8px);
+  transform: scale(1.22);
+}
+.revealed:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 41%, #fff5 50%, transparent 59%);
+  animation: sweep 1.6s both;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-80%);
+  }
+  to {
+    transform: translateX(90%);
+  }
+}
+.legacy .pages section,
+.legacy .pages .when {
+  border-color: var(--accent);
+}
+.legacy #welcome,
+.legacy .program,
+.legacy .details {
+  text-align: center;
+}
+.legacy .pages p {
+  margin-inline: auto;
+}
+.legacy .year {
+  display: flex;
+  gap: 30px;
+  text-align: left;
+  align-items: baseline;
+}
+.heritage blockquote {
+  margin: 30px auto;
+  font: italic 500 clamp(28px, 3.7vw, 50px)/1.2 Cormorant;
+  max-width: 760px;
+}
+.heritage h2 {
+  margin-top: 99px;
+  color: var(--accent);
+}
+.legacy #welcome h2,
+.legacy .year strong {
+  font-style: italic;
+}
+.legacy .year strong {
+  font-size: 1.6em;
+}
+@media (max-width: 720px) {
+  .guest-nav .caps {
+    display: none;
+  }
+  .faculty {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .headshot {
+    width: 72%;
+    max-width: 350px;
+  }
+  .pages .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .pages .filters button {
+    font-size: 13px;
+    margin-right: 3px;
+  }
+  .pages .angles button {
+    margin: 7px;
+  }
+  .salon h2 {
+    padding: 0 25px;
+  }
+  .pages .when {
+    margin-top: 35px;
+  }
+}
+@media (max-height: 520px) {
+  .guest-nav {
+    padding-block: 0;
+  }
+  .more {
+    bottom: 0;
+    padding: 5px;
+  }
+  .guest-nav .caps {
+    display: none;
+  }
+}

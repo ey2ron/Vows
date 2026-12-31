@@ -47,7 +47,8 @@ test('published navigation uses HTTPS subdomains', async ({ page }) => {
     )
   }
   await page.getByRole('link', { name: /Debut/ }).click()
-  await expect(page.getByRole('link', { name: 'Back to all collections' })).toHaveAttribute(
+  await page.locator('#jump').click()
+  await expect(page.getByRole('link', { name: 'All collections' })).toHaveAttribute(
     'href',
     'https://chooseforever.ph/#collections',
   )
@@ -105,10 +106,21 @@ for (const [width, height, columns] of [
         if (width === 390) await link.tap()
         else await link.click()
         await expect(page).toHaveURL(url(port))
-        if (port === collections.baby.port || port === collections.baptism.port) {
+        if (
+          port === collections.debut.port ||
+          port === collections.baby.port ||
+          port === collections.baptism.port ||
+          port === collections.corporate.port
+        ) {
           // Local review build, still unlisted for public launch.
           await expect(page.locator('#break')).toHaveAccessibleName(
-            port === collections.baptism.port ? /Touch the dewdrop/ : /Wind the mobile/,
+            port === collections.debut.port
+              ? /Untie the ribbon/
+              : port === collections.corporate.port
+                ? /Clip your pass/
+                : port === collections.baptism.port
+                  ? /Touch the dewdrop/
+                  : /Wind the mobile/,
           )
           await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
           await page.locator('#jump').click()
@@ -147,7 +159,14 @@ for (const [width, height, columns] of [
 for (const [id, port] of [
   ['landing', 5173] as const,
   ...Object.entries(collections)
-    .filter(([id, item]) => !item.available && id !== 'baby' && id !== 'baptism')
+    .filter(
+      ([id, item]) =>
+        !item.available &&
+        id !== 'debut' &&
+        id !== 'baby' &&
+        id !== 'baptism' &&
+        id !== 'corporate',
+    )
     .map(([key, item]) => [key, item.port] as const),
 ]) {
   test(id + ' cold load stays isolated and within budget', async ({ page }) => {
