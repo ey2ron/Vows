@@ -1,0 +1,5 @@
+/* Keep the venue's original typography, form controls and dialog reset. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source "../";

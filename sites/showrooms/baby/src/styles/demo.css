@@ -1,0 +1,327 @@
+#demo {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  overscroll-behavior: contain;
+  overflow: auto;
+  scrollbar-width: none;
+}
+#demo::backdrop {
+  background: transparent;
+}
+#demo article {
+  color: var(--ink);
+  font-size: clamp(20px, 2.3vw, 27px);
+  line-height: 1.48;
+}
+#demo:not(.printed) article {
+  background: var(--stock);
+  opacity: var(--still-cover, 1);
+}
+.cover {
+  position: relative;
+  height: 100dvh;
+}
+.cover h1 {
+  font-size: clamp(38px, 9vw, 100px);
+  font-weight: 400;
+  line-height: 1;
+  margin: 0 0 0.3em;
+}
+.cover p {
+  margin: 0.1em;
+}
+.cover img {
+  width: min(55vw, 37vh);
+  border-radius: 50%;
+  margin: 1em;
+}
+.demobar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(8px, env(safe-area-inset-top)) var(--side) 8px;
+  z-index: 2;
+  font: italic 23px Display;
+  opacity: var(--nav);
+}
+.reading .demobar {
+  background: var(--stock);
+  box-shadow: 0 1px 0 #ad925864;
+}
+.demobar button,
+.details {
+  padding: 9px 0;
+}
+.details {
+  position: absolute;
+  bottom: max(1.6vh, env(safe-area-inset-bottom));
+  opacity: var(--more);
+}
+.letter {
+  padding: clamp(4rem, 10vw, 10rem) 7vw 5em;
+  background: var(--stock);
+}
+.letter p,
+.letter details,
+.letter form {
+  max-width: 27em;
+  margin: 1em auto;
+}
+.letter h2 {
+  font: normal clamp(35px, 5.6vw, 72px)/1.1 Display;
+  margin: 0.43em auto;
+  max-width: 15em;
+}
+.moon-shower h2,
+.a-little-wish h2,
+.signature {
+  font: clamp(41px, 5.8vw, 84px)/1.16 Script;
+}
+.signature {
+  font-size: 1.6em;
+}
+.beary-loved h2 {
+  font: bold clamp(29px, 4.3vw, 58px)/1.16 Georgia;
+}
+.little-star h2 {
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
+}
+.cloud-nine img {
+  border-radius: 50% 50% 1% 1%;
+  width: min(80vw, 440px);
+}
+.letter figure {
+  margin: 1em 0;
+}
+.divider {
+  color: #ba8741;
+  margin: 2em auto 1.2em;
+}
+.letter .action {
+  display: inline-block;
+  text-decoration: none;
+  margin: 10px auto 30px;
+}
+.letter details {
+  padding: 0.8em 0;
+  border-block: 1px solid #ad925883;
+}
+.count {
+  gap: 1.4em;
+  font: clamp(25px, 4.2vw, 47px) Display;
+  margin: 1em 0;
+}
+.count small {
+  display: block;
+}
+#reply {
+  max-width: 19em;
+  scroll-margin-top: 80px;
+}
+#reply label {
+  text-align: left;
+  display: block;
+  margin: 1.2em 0;
+}
+.note {
+  font: 14px/1.6 Sans;
+}
+input,
+textarea,
+select {
+  display: block;
+  background: #fffcf3;
+  border: 1px solid #997a4d;
+  border-radius: 3px;
+  color: #392b21;
+  width: 100%;
+  margin-top: 0.5em;
+  padding: 0.92em;
+  font-size: 16px;
+}
+textarea {
+  height: 110px;
+  resize: vertical;
+}
+.secret {
+  margin: 3em auto;
+  max-width: 17em;
+  background: #fcedca;
+  box-shadow: 0 18px 25px #02090045;
+  color: #28392c;
+  position: relative;
+  isolation: isolate;
+}
+.secret button,
+.secret p {
+  padding: 2em 1em;
+  width: 100%;
+}
+.secret:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 55%);
+  background: #e5c995;
+  transform-origin: top;
+  transition: transform 0.8s;
+  z-index: -1;
+}
+.secret.revealed:before {
+  transform: rotateX(180deg);
+}
+@media (max-width: 610px), (max-height: 550px) {
+  .demobar span {
+    display: none;
+  }
+  .details {
+    bottom: 5px;
+    font-size: 11px;
+  }
+  .demobar {
+    padding-block: 4px;
+  }
+  .demobar button {
+    font-size: 11px;
+  }
+}
+
+.cover:after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  inset: clamp(42px, 7.6vh, 86px) 2.1vw;
+  opacity: var(--rule, 0);
+  border: 1px solid #b5925855;
+  outline: 1px solid #b5925855;
+  outline-offset: 4px;
+}
+@media (max-height: 580px) {
+  .cover:after {
+    display: none;
+  }
+  .demobar button {
+    background: var(--stock);
+    padding-inline: 7px;
+  }
+}
+#demo:not(.printed) .cover:before {
+  content: '☽';
+  color: #ba8741;
+  font-size: clamp(42px, 9vh, 84px);
+}
+#demo.little-star:not(.printed) .cover:before {
+  content: '✦';
+}
+#demo.cloud-nine:not(.printed) .cover:before {
+  content: none;
+}
+#demo.beary-loved:not(.printed) .cover:before {
+  content: '♡';
+}
+#demo.a-little-wish:not(.printed) .cover:before {
+  content: '✧ · ✦ · ✧';
+}
+
+.ornament {
+  font: 46px Georgia;
+  color: #c59753;
+  white-space: pre;
+  margin: 0 0 0.7em;
+}
+.sample-reply {
+  border-block: 1px solid #b59258;
+  padding: 1.2em 0.5em;
+  overflow-wrap: anywhere;
+}
+.sample-reply blockquote {
+  font-style: italic;
+  white-space: pre-line;
+  margin: 1em 0;
+}
+.sample-reply small {
+  font: 13px Sans;
+}
+.moon-shower .letter {
+  outline: 1px dashed #b5925880;
+  outline-offset: -0.72em;
+}
+.little-star .letter {
+  background: radial-gradient(ellipse at top, #375947, transparent 43%), var(--stock);
+}
+.little-star .action {
+  border-color: var(--gold);
+}
+.cloud-nine figcaption {
+  font: 16px Sans;
+  word-spacing: 0.26em;
+  margin-block: 1.4em;
+}
+.cloud-nine .letter {
+  background: linear-gradient(#b9cfca, var(--stock) 36%);
+}
+.beary-loved .letter {
+  border-inline: clamp(10px, 3vw, 42px) solid transparent;
+  background:
+    linear-gradient(var(--stock) 0 0) padding-box,
+    repeating-linear-gradient(0deg, #af653f26 0 14px, transparent 14px 28px) border-box,
+    repeating-linear-gradient(90deg, #af653f26 0 14px, transparent 14px 28px) var(--stock)
+      border-box;
+}
+.beary-loved .action {
+  background: #79422e;
+}
+.a-little-wish .letter {
+  background:
+    radial-gradient(ellipse at 0 20%, #eac7bd85, transparent 24%),
+    radial-gradient(ellipse at 90% 80%, #cbd4d7, transparent 24%), var(--stock);
+}
+.a-little-wish .action {
+  background: #715042;
+}
+@media (min-width: 900px) {
+  .cloud-nine .letter {
+    display: flow-root;
+  }
+  .cloud-nine figure {
+    float: left;
+    width: 43%;
+    margin: 0 3% 0 4%;
+  }
+  .cloud-nine figure img {
+    max-width: 95%;
+  }
+  .cloud-nine .letter > p:nth-of-type(-n + 2) {
+    margin-inline: 53% 6%;
+    text-align: left;
+  }
+  .cloud-nine .divider {
+    clear: both;
+    padding-top: 1.5em;
+  }
+}
+
+@media (max-height: 550px) {
+  #demo:not(.printed) .cover:before {
+    display: none;
+  }
+  .cover h1 {
+    font-size: clamp(30px, 9vh, 46px);
+  }
+  .cover p {
+    font-size: 17px;
+  }
+  .cover img {
+    height: 28vh;
+    width: 28vh;
+    margin: 8px;
+  }
+}

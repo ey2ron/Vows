@@ -1,0 +1,100 @@
+/* Available before React, including on a cold start. */
+@font-face {
+  font-family: Script;
+  src: url(/assets/pinyon-script-latin-400-normal.woff2);
+  font-display: swap;
+}
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pinch-zoom;
+  color: #fff3d4;
+  background: #233423;
+}
+#loader[hidden] {
+  display: none;
+}
+#loader picture,
+#loader::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#loader picture {
+  inset: -36px;
+  filter: blur(22px);
+  opacity: 0.31;
+}
+#loader img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#loader::before {
+  content: '';
+  background: radial-gradient(ellipse at 50% 43%, #1526179c 9%, #13221855 48%, #0e1d14cc 100%);
+}
+#loader .nursery-mark {
+  width: min(95vw, 550px);
+  text-align: center;
+  text-shadow: 0 2px 16px #0e180e80;
+}
+#loader svg {
+  display: block;
+  width: min(45vw, 32vh, 210px);
+  margin: 0 auto clamp(6px, 1.6vh, 18px);
+  overflow: visible;
+  filter: drop-shadow(0 3px 8px #150f0755);
+}
+#loader .signature {
+  font:
+    clamp(40px, min(13vw, 10vh), 74px)/1.23 Script,
+    Georgia,
+    serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #loader .mobile-bow {
+    transform-origin: 110px 8px;
+    animation: nursery-swing 3.8s ease-in-out infinite alternate;
+  }
+  #loader .pendant {
+    transform-origin: 0 0;
+    animation: nursery-swing 1.8s -0.6s ease-in-out infinite alternate-reverse;
+  }
+  #loader .mobile-bow > g:nth-last-child(2) .pendant {
+    animation-delay: -1.55s;
+    animation-duration: 2.1s;
+  }
+  #loader .mobile-bow > g:last-child .pendant {
+    animation-duration: 2.55s;
+  }
+  #loader .glimmer {
+    animation: nursery-light 1.65s ease-in-out infinite alternate;
+  }
+  .arriving #loader {
+    opacity: 0;
+    transition: opacity 0.6s ease-in-out;
+  }
+}
+@keyframes nursery-swing {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes nursery-light {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}

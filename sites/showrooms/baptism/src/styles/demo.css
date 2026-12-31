@@ -1,0 +1,364 @@
+#demo {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  overscroll-behavior: contain;
+  overflow: auto;
+  scrollbar-width: none;
+}
+#demo::backdrop {
+  background: transparent;
+}
+#demo article {
+  color: var(--ink);
+  font-size: clamp(20px, 2.3vw, 27px);
+  line-height: 1.48;
+}
+#demo:not(.printed) article {
+  background: var(--stock);
+  opacity: var(--still-cover, 1);
+}
+.cover {
+  position: relative;
+  height: 100dvh;
+}
+.cover h1 {
+  font-size: clamp(38px, 9vw, 100px);
+  font-weight: 400;
+  line-height: 1;
+  margin: 0 0 0.3em;
+}
+.cover p {
+  margin: 0.1em;
+}
+.cover .facsimile {
+  max-width: 87vw;
+  max-height: 80dvh;
+  object-fit: contain;
+}
+.gallery [role='img'] {
+  width: min(60vw, 324px);
+  aspect-ratio: 1;
+  background-image: url(/assets/families.webp);
+  background-size: 500% 300%;
+  border-radius: 50%;
+  outline: 1px solid #ad9656;
+  outline-offset: 6px;
+}
+.gallery {
+  margin: 2em auto;
+}
+.gallery button {
+  width: 2.4em;
+  height: 3em;
+  font-size: 24px;
+}
+.signature,
+.water-lily .letter h2,
+.little-dove .letter h2,
+.the-blessing .letter h2 {
+  font-family: Script;
+  line-height: 1.28;
+}
+.gathering {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 2em auto;
+  max-width: 40em;
+}
+.gathering section {
+  flex: 1 1 285px;
+  padding: 1.4em 0.6em;
+  border-block: 1px solid #ad96568c;
+}
+.gathering a {
+  font: 13px Sans;
+  color: inherit;
+  text-underline-offset: 5px;
+}
+.swatch {
+  display: inline-block;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #54452425;
+  margin: 0 0.2em;
+}
+.water-lily .letter {
+  background:
+    radial-gradient(ellipse at 0 11%, #d0dab8, transparent 21%),
+    radial-gradient(ellipse at 95% 46%, #f2d3bd, transparent 29%), var(--stock);
+}
+.water-lily .gallery [role='img'] {
+  border-radius: 48% 48% 3% 3%;
+}
+.living-water .letter {
+  background: linear-gradient(var(--stock), #f7faf5 50%, #b6d7d0);
+}
+.living-water .gallery [role='img'] {
+  border-radius: 0;
+  outline: none;
+}
+.living-water .letter h2 {
+  font: clamp(30px, 5.4vw, 66px)/1.1 Sans;
+  letter-spacing: -0.055em;
+  text-align: left;
+  max-width: 11em;
+}
+.living-water .letter > p {
+  text-align: left;
+}
+.living-water .gathering {
+  text-align: left;
+}
+.little-dove .letter {
+  background: radial-gradient(ellipse at top, #fffdf5, transparent 35%), var(--stock);
+}
+.little-dove .gallery [role='img'] {
+  border-radius: 45% 55% 51% 46%;
+  transform: rotate(-4deg);
+  border: 6px solid white;
+}
+.little-dove .action {
+  background: #71573b;
+}
+.the-blessing .letter {
+  outline: 4px double #ad9656;
+  outline-offset: -12px;
+}
+.the-blessing .gallery [role='img'] {
+  border-radius: 50% 50% 0 0;
+  outline: 4px double #ad9656;
+}
+.the-blessing .action {
+  background: #675519;
+}
+@media (min-width: 900px) {
+  .water-lily .gallery,
+  .little-dove .gallery {
+    float: left;
+    margin: 0 5vw 2em 2vw;
+  }
+  .water-lily .letter > p:nth-of-type(-n + 2),
+  .little-dove .letter > p:nth-of-type(-n + 2) {
+    margin-left: 51%;
+  }
+  .divider {
+    clear: both;
+  }
+}
+@media (max-width: 420px) {
+  .count {
+    gap: 0.9em;
+  }
+  .gallery button {
+    font-size: 21px;
+  }
+}
+
+.demobar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(8px, env(safe-area-inset-top)) var(--side) 8px;
+  z-index: 2;
+  font: italic 23px Display;
+  opacity: var(--nav);
+}
+.reading .demobar {
+  background: var(--stock);
+  box-shadow: 0 1px 0 #ad925864;
+}
+.demobar button,
+.details {
+  padding: 9px 0;
+}
+.details {
+  position: absolute;
+  bottom: max(1.6vh, env(safe-area-inset-bottom));
+  opacity: var(--more);
+}
+.letter {
+  padding: clamp(4rem, 10vw, 10rem) 7vw 5em;
+  background: var(--stock);
+}
+.letter p,
+.letter details,
+.letter form {
+  max-width: 27em;
+  margin: 1em auto;
+}
+.letter h2 {
+  font: normal clamp(35px, 5.6vw, 72px)/1.1 Display;
+  margin: 0.43em auto;
+  max-width: 15em;
+}
+.signature {
+  font-size: 1.6em;
+}
+.letter .prayer {
+  margin: 2em auto 0;
+  max-width: 21em;
+  font: italic clamp(24px, 3.7vw, 42px)/1.26 Display;
+}
+.the-blessing .prayer {
+  margin: 1.25em auto;
+  padding: 1.25em 0.4em;
+  border-block: 1px solid #ad9656;
+}
+.water-lily .prayer {
+  color: #545f34;
+}
+.little-dove .letter h2:first-of-type {
+  font-size: clamp(43px, 6vw, 76px);
+}
+.living-water .letter .smallcap {
+  text-align: left;
+}
+.living-water .gathering section {
+  border-block-color: var(--ink);
+}
+.living-water .divider {
+  margin-inline: auto;
+  width: 3em;
+  height: 1px;
+  overflow: hidden;
+  background: var(--ink);
+}
+.living-water .letter .count {
+  font-family: Sans;
+}
+.letter .family {
+  margin: 1.6em auto;
+}
+.letter .family span {
+  display: block;
+}
+.letter .family span + span {
+  margin-top: 0.72em;
+}
+.the-blessing .letter .family {
+  font-variant: small-caps;
+}
+.little-dove .letter .family {
+  border-radius: 3em;
+  background: #fffcf299;
+  padding-block: 0.81em;
+}
+@media (max-width: 420px) {
+  .count {
+    gap: 0.82em;
+  }
+}
+@media (max-height: 450px) {
+  .details {
+    bottom: 0;
+    padding-block: 5px;
+  }
+}
+
+.divider {
+  color: #ba8741;
+  margin: 2em auto 1.2em;
+}
+.letter .action {
+  display: inline-block;
+  text-decoration: none;
+  margin: 10px auto 30px;
+}
+.letter details {
+  padding: 0.8em 0;
+  border-block: 1px solid #ad925883;
+}
+.count {
+  gap: 1.4em;
+  font: clamp(25px, 4.2vw, 47px) Display;
+  margin: 1em 0;
+}
+.count small {
+  display: block;
+}
+#reply {
+  max-width: 19em;
+  scroll-margin-top: 80px;
+}
+#reply label {
+  text-align: left;
+  display: block;
+  margin: 1.2em 0;
+}
+.note {
+  font: 14px/1.6 Sans;
+}
+input,
+textarea,
+select {
+  display: block;
+  background: #fffcf3;
+  border: 1px solid #997a4d;
+  border-radius: 3px;
+  color: #392b21;
+  width: 100%;
+  margin-top: 0.5em;
+  padding: 0.92em;
+  font-size: 16px;
+}
+textarea {
+  height: 110px;
+  resize: vertical;
+}
+@media (max-width: 610px), (max-height: 550px) {
+  .demobar span {
+    display: none;
+  }
+  .details {
+    bottom: 5px;
+    font-size: 11px;
+  }
+  .demobar {
+    padding-block: 4px;
+  }
+  .demobar button {
+    font-size: 11px;
+  }
+}
+
+.cover:after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  inset: clamp(42px, 7.6vh, 86px) 2.1vw;
+  opacity: var(--rule, 0);
+  border: 1px solid #b5925855;
+  outline: 1px solid #b5925855;
+  outline-offset: 4px;
+}
+@media (max-height: 580px) {
+  .cover:after {
+    display: none;
+  }
+  .demobar button {
+    background: var(--stock);
+    padding-inline: 7px;
+  }
+}
+.sample-reply {
+  border-block: 1px solid #b59258;
+  padding: 1.2em 0.5em;
+  overflow-wrap: anywhere;
+}
+.sample-reply blockquote {
+  font-style: italic;
+  white-space: pre-line;
+  margin: 1em 0;
+}
+.sample-reply small {
+  font: 13px Sans;
+}

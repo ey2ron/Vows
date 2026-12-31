@@ -3,19 +3,111 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Baby · Coming soon · Choose Forever</title>
+    <title>Over the Moon · Baby · Choose Forever</title>
     <meta
       name="description"
-      content="Share the little moments that change everything, from baby showers and gender reveals to newborn announcements."
+      content="Wind a nursery mobile and follow the lanterns to five interactive invitations for baby celebrations."
     />
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
     <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23721e30' d='M2 7h36v26H2z'/%3E%3Cpath fill='none' stroke='%23fff8ef' stroke-width='2' d='m2 8 18 13L38 8'/%3E%3C/svg%3E"
+      rel="preload"
+      href="/assets/pinyon-script-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link rel="stylesheet" href="/src/styles/preloader.css" />
+    <noscript
+      ><style>
+        #loader {
+          display: none;
+        }
+        body {
+          color: ivory;
+        }
+      </style></noscript
+    >
   </head>
-  <body>
-    <div id="root"></div>
+  <body class="loading" style="margin: 0; background: #314332">
+    <div id="loader" role="status" aria-label="Loading Over the Moon">
+      <picture
+        ><source media="(max-aspect-ratio:77/100)" srcset="/assets/key-phone.jpg" />
+        <source media="(min-aspect-ratio:198/100)" srcset="/assets/key-wide.jpg" />
+        <img src="/assets/key.jpg" alt="" fetchpriority="high" draggable="false"
+      /></picture>
+      <div class="nursery-mark">
+        <svg aria-hidden="true" viewBox="0 0 220 146" fill="none">
+          <defs>
+            <linearGradient id="brass" x1="0" y1="0" x2=".72" y2="1">
+              <stop stop-color="#d69b4c" />
+              <stop offset=".35" stop-color="#ffe7aa" />
+              <stop offset=".66" stop-color="#edbd6b" />
+              <stop offset="1" stop-color="#b87a35" />
+            </linearGradient>
+            <g id="nursery-star">
+              <path
+                fill="url(#brass)"
+                stroke="#ffdf9b"
+                stroke-width=".6"
+                d="M0-13 3-4 12-4 5 2 7 10 0 5-7 10-5 2-12-4-3-4Z"
+              />
+              <path fill="#fff2c6" d="M0 0V-13L3-4ZM0 0 12-4 5 2ZM0 0 7 10 0 5Z" />
+              <path fill="#985922" opacity=".65" d="M0 0-7 10-5 2ZM0 0-12-4-3-4Z" />
+            </g>
+          </defs>
+          <g class="mobile-bow">
+            <path d="M110 11V24M30 51Q110-3 190 51" stroke="#edc47c" stroke-width="1.7" />
+            <circle cx="110" cy="8" r="4.3" stroke="#edc47c" stroke-width="1.5" />
+            <g fill="url(#brass)">
+              <circle cx="30" cy="51" r="3.4" />
+              <circle cx="190" cy="51" r="3.4" />
+              <circle cx="110" cy="24" r="4" />
+            </g>
+            <g transform="translate(30 51)">
+              <g class="pendant">
+                <path stroke="#f2ca81" d="M0 0V30" />
+                <use href="#nursery-star" y="42" />
+              </g>
+            </g>
+            <g transform="translate(190 51)">
+              <g class="pendant">
+                <path stroke="#f2ca81" d="M0 0V42" />
+                <use href="#nursery-star" y="54" />
+              </g>
+            </g>
+            <g transform="translate(110 24)">
+              <g class="pendant">
+                <path stroke="#f2ca81" d="M0 0V24" />
+                <circle cy="17" r="2.6" fill="#fedb90" />
+                <path
+                  d="M9 23A41 41 0 1 0 38 78 35 35 0 0 1 9 23Z"
+                  fill="url(#brass)"
+                  stroke="#ffe5a5"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M-4 29A36 36 0 0 0 29 87"
+                  stroke="#986227"
+                  stroke-dasharray=".4 4"
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                />
+                <use href="#nursery-star" transform="translate(18 50) rotate(12) scale(.86)" />
+              </g>
+            </g>
+          </g>
+          <path
+            class="glimmer"
+            fill="#ffe3a8"
+            d="M58 62q1 7 6 8-5 1-6 8-1-7-6-8 5-1 6-8M158 38q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6M164 111q1 7 6 8-5 1-6 8-1-7-6-8 5-1 6-8"
+          />
+        </svg>
+        <div class="signature">Over the Moon</div>
+      </div>
+    </div>
+    <div id="root" inert aria-busy="true"></div>
     <noscript>Enable JavaScript to explore Choose Forever invitations.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

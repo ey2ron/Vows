@@ -3,19 +3,162 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Baptism · Coming soon · Choose Forever</title>
+    <title>Still Waters · Baptism · Choose Forever</title>
     <meta
       name="description"
-      content="Invite your loved ones to a day of blessing with delicate designs inspired by white lilies and morning light."
+      content="Follow a dewdrop into a sunlit water garden and explore five baptism and christening invitations."
     />
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
     <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23721e30' d='M2 7h36v26H2z'/%3E%3Cpath fill='none' stroke='%23fff8ef' stroke-width='2' d='m2 8 18 13L38 8'/%3E%3C/svg%3E"
+      rel="preload"
+      as="font"
+      href="/assets/pinyon-script-latin-400-normal.woff2"
+      type="font/woff2"
+      crossorigin
     />
+    <!-- The cover and input lock must be usable before the module graph arrives. -->
+    <style>
+      @font-face {
+        font-family: Garden;
+        src: url(/assets/pinyon-script-latin-400-normal.woff2);
+        font-display: swap;
+      }
+      html:has(> body:is(.loading, .arriving)),
+      body:is(.loading, .arriving) {
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: pinch-zoom;
+      }
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        isolation: isolate;
+        overflow: hidden;
+        user-select: none;
+        touch-action: pinch-zoom;
+        color: #fff8df;
+        background: radial-gradient(ellipse at 67% 14%, #547361, #1d4a40 50%, #0b2724);
+        text-align: center;
+        cursor: progress;
+      }
+      #loader:not([hidden]) {
+        display: grid;
+        place-items: center;
+      }
+      #loader picture,
+      #loader::after {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      #loader picture {
+        filter: blur(17px);
+        transform: scale(1.12);
+        opacity: 0.42;
+      }
+      #loader img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #loader::after {
+        content: '';
+        background:
+          radial-gradient(ellipse at 65% 0%, #f8df9840, transparent 42%),
+          radial-gradient(ellipse at center, #0d342ea8, #10352f69 55%, #021d1bc9);
+      }
+      #loader .signature {
+        font:
+          clamp(54px, min(11vw, 12vh), 88px)/1.2 Garden,
+          Georgia,
+          serif;
+        margin: 0.19em 0 0;
+      }
+      #loader svg {
+        overflow: visible;
+        width: 110px;
+        height: clamp(58px, 11vh, 86px);
+      }
+      #loader .bead {
+        animation: garden-bead 2.45s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+        transform-origin: 60px 47px;
+      }
+      #loader ellipse {
+        transform-origin: 60px 65px;
+        animation: garden-ring 2.45s ease-out infinite;
+      }
+      #loader ellipse + ellipse {
+        animation-delay: -0.42s;
+      }
+      @keyframes garden-bead {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        54% {
+          transform: translateY(4px) scale(0.983, 1.026);
+        }
+      }
+      @keyframes garden-ring {
+        from {
+          transform: scale(0.2);
+          opacity: 0;
+        }
+        22% {
+          opacity: 0.89;
+        }
+        to {
+          transform: scale(1.22);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader .bead,
+        #loader ellipse {
+          animation: none;
+        }
+        #loader ellipse + ellipse {
+          transform: scale(0.62);
+        }
+      }
+    </style>
+    <noscript
+      ><style>
+        #loader {
+          display: none !important;
+        }
+        body {
+          color: ivory;
+        }
+      </style></noscript
+    >
   </head>
-  <body>
-    <div id="root"></div>
+  <body class="loading" style="margin: 0; background: #1d4a40">
+    <div id="loader" role="status" aria-label="Loading Still Waters">
+      <picture
+        ><source media="(max-aspect-ratio:77/100)" srcset="/assets/pearl-phone.jpg" />
+        <source media="(min-aspect-ratio:198/100)" srcset="/assets/pearl-wide.jpg" />
+        <img src="/assets/pearl.jpg" alt="" draggable="false" fetchpriority="high"
+      /></picture>
+      <div>
+        <svg viewBox="0 0 120 82" aria-hidden="true" fill="none" stroke="#f6da9e">
+          <g class="bead">
+            <path
+              stroke-width="1.6"
+              fill="#fff2b810"
+              d="M60 5C56 18 44 26 44 37a16 16 0 0 0 32 0C76 26 64 18 60 5Z"
+            />
+            <path stroke-linecap="round" d="M49 35q-1 9 9 13" />
+          </g>
+          <ellipse cx="60" cy="65" rx="51" ry="9" />
+          <ellipse cx="60" cy="65" rx="51" ry="9" />
+        </svg>
+        <div class="signature">Still Waters</div>
+      </div>
+    </div>
+    <div id="root" inert aria-busy="true"></div>
     <noscript>Enable JavaScript to explore Choose Forever invitations.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

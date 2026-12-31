@@ -1,4 +1,12 @@
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ComingSoon } from '@shared/components/ComingSoon'
+import { Showroom } from './Showroom'
+import './styles/tailwind.css'
+import './styles/style.css'
+import './styles/demo.css'
 
-createRoot(document.getElementById('root')!).render(<ComingSoon category="baby" />)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Showroom />
+  </StrictMode>,
+)

@@ -1,0 +1,136 @@
+/* The active marker follows the camera, including between the seven stops.
+   Each stop keeps its full hit area even though its visible mark is small. */
+#route {
+  --spacing: clamp(32px, 6.5vh, 59px);
+  --inset: calc(var(--spacing) / 2);
+  position: absolute;
+  top: 50%;
+  right: max(0px, calc(var(--side) - 21px));
+  transform: translateY(-50%);
+  z-index: 3;
+  touch-action: none;
+}
+#route::before,
+#route::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+}
+#route::before {
+  inset-block: var(--inset);
+  width: 1px;
+  background: linear-gradient(to bottom, var(--cream) calc(var(--progress) * 100%), #fff8dd66 0);
+  box-shadow: 0 0 3px #142012aa;
+}
+#route::after {
+  top: calc(var(--inset) + (100% - var(--spacing)) * var(--progress));
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 11px;
+  height: 11px;
+  border-radius: var(--marker-radius, 1px);
+  background: linear-gradient(120deg, #fff2c2, var(--gold) 75%);
+  box-shadow:
+    0 0 5px #261e0bd9,
+    0 0 13px #ffde96a3;
+  z-index: 2;
+}
+#route button {
+  width: 44px;
+  height: var(--spacing);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+#route button::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border-radius: var(--marker-radius, 1px);
+  background: var(--cream);
+  box-shadow: 0 0 4px #251a0a;
+}
+#route span {
+  visibility: hidden;
+  position: absolute;
+  right: 100%;
+  width: max-content;
+  max-width: min(52vw, 240px);
+  padding: 6px 11px;
+  background: color-mix(in srgb, var(--olive) 92%, transparent);
+  font: 12px Sans;
+}
+#route button:is(:hover, :focus-visible) span {
+  visibility: visible;
+}
+#route.dragging button {
+  cursor: grabbing;
+}
+#route.dragging span {
+  display: none;
+}
+
+/* Keep the action legible over a changing scene without a button frame. */
+#controls button,
+.action {
+  color: var(--cream);
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 10px 22px;
+  transition:
+    color 0.22s ease,
+    transform 0.22s ease,
+    background-color 0.22s ease;
+}
+#controls button {
+  font:
+    italic clamp(21px, 2vw, 27px)/1.15 Display,
+    Georgia,
+    serif;
+  text-shadow:
+    0 1px 4px #101a11,
+    0 2px 12px #071408;
+}
+#controls::before {
+  content: '';
+  position: absolute;
+  inset: -65% -48% -110%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #07190ec2, #0d190f66 53%, transparent);
+}
+#controls:not(:has(button:not([hidden])))::before {
+  display: none;
+}
+.action {
+  background: var(--olive);
+  border-radius: 2em;
+}
+@media (hover: hover) {
+  #controls button:hover {
+    color: #ffe1a2;
+    transform: translateY(-2px);
+  }
+  .action:hover {
+    background: color-mix(in srgb, var(--olive) 83%, black);
+  }
+}
+#controls button:active,
+.action:active {
+  transform: scale(0.97);
+}
+@media (max-width: 620px) {
+  #route {
+    right: 0;
+  }
+  #route span {
+    display: none;
+  }
+}
+@media (max-height: 550px) {
+  #controls button {
+    font-size: 19px;
+    padding: 6px 18px;
+  }
+}
