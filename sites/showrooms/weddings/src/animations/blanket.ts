@@ -6,15 +6,20 @@ function embroidery() {
   const h = (patch.height = 184 * scale)
   const ctx = patch.getContext('2d')!
   ctx.scale(scale, scale)
-  ctx.textAlign = 'center'
+  ctx.textAlign = 'left'
   ctx.translate(180, 92)
   ctx.rotate(-0.074)
   ctx.font = '112px Script'
   ctx.letterSpacing = '-4px'
   ctx.lineWidth = 1.75
   ctx.lineJoin = 'round'
-  ctx.strokeText('Vows', -4, 21)
-  ctx.fillText('Vows', -4, 21)
+  // Undo the tight tracking at the w–s join, as in the header.
+  const start = -4 - ctx.measureText('Vows').width / 2
+  const join = start + ctx.measureText('Vow').width + 4
+  ctx.strokeText('Vow', start, 21)
+  ctx.fillText('Vow', start, 21)
+  ctx.strokeText('s', join, 21)
+  ctx.fillText('s', join, 21)
 
   const ink = ctx.getImageData(0, 0, w, h)
   const mask = ink.data.slice()

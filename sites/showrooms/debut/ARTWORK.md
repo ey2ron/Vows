@@ -43,5 +43,5 @@ The four quadrants of `public/assets/details.jpg` supply petal striations, leaf 
 ## Other sources
 
 - `stone.py` models the turned and fluted pedestal in Blender and exports `public/assets/carving.glb`. All five pedestals share this geometry.
-- `src/scene/botany.js` and `src/scene/opening.js` construct the flowers, foliage, ribbon and pendant. `src/scene/architecture.js` builds the garden structures and fountain. `src/scene/silk.js` solves the ribbon and pendant movement. `src/scene/water.js` renders the reflected garden, jets and spray.
+- `src/scene/botany.js` and `src/scene/opening.js` construct the flowers, foliage and ribbon. `src/scene/architecture.js` builds the garden structures and fountain. `src/scene/silk.js` solves the ribbon movement. `src/scene/water.js` renders the reflected garden, jets and spray.
 - `src/invitations/print.ts` draws the stationery, ornaments and lettering. Local print fonts use Cormorant Garamond, Manrope and Pinyon Script. The local Pinyon Script and Three.js license files are in `public/assets`.

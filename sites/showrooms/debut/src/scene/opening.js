@@ -1,6 +1,6 @@
-import { pin, pendulum, ribbonMotion } from './silk'
+import { pin, ribbonMotion, crossing } from './silk'
 import * as T from 'three'
-import { V, add, mesh, tone, tube, patch, step, pi, tau, surface, colorMap } from './kit'
+import { V, add, mesh, tone, tube, patch, step, pi, tau } from './kit'
 import { bloom, leaflet, leafFinish, petalColor } from './botany'
 
 export const origin = new V(-1.53, 1.47, 2.69)
@@ -17,73 +17,68 @@ export function looseAt(p) {
     2.758 - 0.105 * held + 0.39 * f + 0.056 * Math.sin(10 * f),
   )
 }
-function medallion(parent, m) {
-  const c = surface(512)
-  c.fillStyle = '#eee1c0'
-  c.fillRect(0, 0, 512, 512)
-  c.fillStyle = '#573820'
-  c.font = 'italic 294px Display'
-  c.textAlign = 'center'
-  c.shadowColor = '#fff9cc'
-  c.shadowOffsetY = 5
-  c.fillText('18', 246, 340)
-  c.strokeStyle = '#946234'
-  c.lineWidth = 3
-  c.beginPath()
-  c.arc(256, 256, 223, 0, tau)
-  c.stroke()
-  for (let i = 0; i < 60; i++) {
-    c.beginPath()
-    c.arc(256 + 211 * Math.cos((i * pi) / 30), 256 + 211 * Math.sin((i * pi) / 30), 2.1, 0, tau)
-    c.fill()
-  }
-  for (let y of [86, 398]) {
-    c.save()
-    c.translate(256, y)
-    c.rotate(pi / 4)
-    c.fillRect(-6, -6, 12, 12)
-    c.restore()
-  }
-  const map = colorMap(c)
-  const face = tone('#ffc879', 0.265, 0.73, {
-    map,
-    bumpMap: map,
-    bumpScale: 0.00096,
-    roughnessMap: m.patina,
-    envMapIntensity: 5.2,
-  })
-  // Brushed recesses stay dark as a narrow candle reflection moves across the rim.
-  const gleam = { value: 0 }
-  face.onBeforeCompile = (shader) => {
-    shader.uniforms.gleam = gleam
-    shader.fragmentShader =
-      'uniform float gleam;\n' +
-      shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-    float wear=texture2D(roughnessMap,vRoughnessMapUv).g;
-    float shine=exp(-44.*pow(abs(vMapUv.x+.47*vMapUv.y-.7-gleam),2.));
-    outgoingLight+=diffuseColor.rgb*vec3(1.,.85,.49)*(.24+.84*shine+.014*sin(410.*vMapUv.y)+.17*(wear-.53));
-    #include <opaque_fragment>`,
-      )
-  }
-  const ring = new T.TorusGeometry(0.0095, 0.00195, 9, 32)
-  mesh(parent, ring, m.brass, 0, -0.007, 0)
-  const disk = mesh(parent, new T.CylinderGeometry(0.047, 0.047, 0.008, 64), m.brass, 0, -0.061, 0)
-  disk.rotation.x = pi / 2
-  mesh(parent, new T.CircleGeometry(0.0455, 80), face, 0, -0.061, 0.0045)
-  mesh(parent, new T.TorusGeometry(0.046, 0.0025, 10, 80), m.brass, 0, -0.061, 0.004)
-  return gleam
+// Opposing selvages traced in the supplied bow's proportions. The third
+// coordinate lifts the fronts over the returns and recessed tails.
+const unit = 0.00048
+const ribbonHalfWidth = 76 * unit
+const bow = {
+  leftLoop: [
+    [374, 301, 395, 275, 0],
+    [292, 280, 358, 186, 42],
+    [185, 231, 299, 108, 62],
+    [137, 172, 217, 68, 38],
+    [160, 159, 246, 57, -22],
+    [202, 156, 301, 30, -58],
+    [290, 220, 366, 139, -68],
+    [379, 299, 401, 275, -24],
+    [438, 399, 518, 348, -15],
+    [498, 505, 601, 438, 11],
+    [572, 617, 681, 537, -14],
+  ],
+  rightLoop: [
+    [388, 273, 407, 309, 0],
+    [498, 233, 500, 339, 43],
+    [604, 204, 596, 349, 55],
+    [675, 202, 665, 352, 28],
+    [674, 205, 658, 358, -13],
+    [659, 154, 628, 333, -53],
+    [553, 186, 510, 321, -69],
+    [383, 277, 397, 309, -24],
+    [247, 292, 322, 358, -10],
+    [130, 331, 183, 430, 19],
+    [23, 375, 65, 515, -12],
+  ],
 }
+function bowShape(side, n) {
+  const controls = side > 0 ? bow.leftLoop : bow.rightLoop
+  const centers = [],
+    widths = []
+  for (const [x1, y1, x2, y2, z] of controls) {
+    centers.push(new V((x1 + x2) / 2 - 392, 291 - (y1 + y2) / 2, z).multiplyScalar(unit))
+    widths.push(new V((x2 - x1) / 2, (y1 - y2) / 2, 0).multiplyScalar(unit))
+  }
+  centers[0].set(0, 0, 0)
+  const curve = new T.CatmullRomCurve3(centers)
+  const span = new T.CatmullRomCurve3(widths, false, 'catmullrom')
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = curve.getUtoTmapping(i / n)
+    return {
+      center: curve.getPoint(t),
+      width: span.getPoint(t),
+      section: t * (controls.length - 1),
+    }
+  })
+}
+
 // Two bights. The centreline pays out into a loose end. Width, twist and
 // camber travel with it so the selvage stays attached when the loops collapse.
-function bight(root, side, velvet, edge) {
-  const n = 54,
-    w = 12
+function bight(root, side, silk, edge) {
+  const n = 120,
+    w = 24
   const cloth = mesh(
     root,
     patch(w, n, (u, v) => [u, v, 0]),
-    velvet,
+    silk,
   )
   const trims = [-1, 1].map(() =>
     mesh(
@@ -92,86 +87,73 @@ function bight(root, side, velvet, edge) {
       edge,
     ),
   )
-  const vec = (x, y, z) => new V(side * x, y, z)
-  const a = side === 1 ? 0.87 : 1.14
-  const tied = new T.CatmullRomCurve3([
-    vec(0, 0, 0),
-    vec(0.083, 0.026 * a, 0.022),
-    vec(0.166, 0.044 * a - side * 0.009, 0.003),
-    vec(0.189 - side * 0.007, 0.01 * a - side * 0.012, -0.027),
-    vec(0.159, -0.029 * a, -0.041),
-    vec(0.073, -0.024, -0.036),
-    vec(0.006, -0.004, -0.022),
-    vec(0.042, -0.063, -0.008),
-    vec(0.097, -0.136, 0.018),
-    vec(0.102, -0.2, -0.004),
-    vec(0.142, -0.295 * a, -0.021),
-    vec(0.17, -0.37 * a, 0.022),
-  ])
-  const rest = tied.getSpacedPoints(n)
-  const sample = ribbonMotion(rest, side)
+  const shape = bowShape(side, n)
+  const rest = shape.map((k) => k.center)
+  // Model the broad satin reflection from the raised faces and the
+  // shadow between the two layers of each loop in fabric coordinates.
+  const luster = new T.BufferAttribute(new Float32Array((n + 1) * (w + 1)), 1)
+  cloth.geometry.setAttribute('luster', luster)
+  const sample = ribbonMotion(rest, side, shape, ribbonHalfWidth)
   const path = rest.map((p) => p.clone())
   const v = new V(),
-    cross = new V(),
-    normal = new V()
-  const frame = new V(),
-    prev = new V(),
-    xyz = new V(),
-    plane = new V()
-  const turn = new T.Quaternion()
+    cross = new V()
+  const xyz = new V()
+  const material = rest.map(() => ({ section: 0, release: 0 }))
+  const widths = rest.map(() => new V())
   let last = -1
-  return (p) => {
+  function update(p) {
     const tick = Math.min(p, 0.47)
     if (last === tick) return
     last = tick
-    const q = step(0.055, 0.214, p)
-    sample(p, path)
+    sample(p, path, widths, material)
     for (let k = 0; k < 3; k++)
       for (let i = 1; i < n; i++) path[i].lerp(xyz.lerpVectors(path[i - 1], path[i + 1], 0.5), 0.53)
     for (let i = 0; i <= n; i++) {
       const s = i / n,
         center = path[i]
       v.subVectors(path[Math.min(n, i + 1)], path[Math.max(i - 1, 0)]).normalize()
-      // Transport the width around the loop without changing handedness.
-      if (i === 0) frame.set(v.y, -v.x, 0).normalize()
-      else frame.applyQuaternion(turn.setFromUnitVectors(prev, v))
-      prev.copy(v)
-      plane.set(v.y, -v.x, 0)
-      // The folded loop holds a crease until it slips out of the knot.
-      const tension = (1 - step(0.15, 0.24, p)) * step(0.15, 0.52, plane.length())
-      cross.copy(frame).lerp(plane.normalize(), tension).normalize()
-      const twist =
-        side *
-        (0.56 * Math.sin(11 * s) + 0.62 * Math.sin(18 * s + 1.2) + q * 1.1 * Math.sin(6 * s - q))
-      cross.applyAxisAngle(v, twist)
-      normal.crossVectors(v, cross)
+      cross.copy(widths[i])
+      const { section, release } = material[i]
       function point(geom, k, b) {
-        const width =
-          0.03 *
-          (1 - 0.55 * Math.exp(-s * 46) - 0.47 * Math.exp(-((s - 0.52) ** 2) * 380) * (1 - q))
-        const fold =
-          (0.0059 * Math.sin(b * 4.3 + s * 6) + 0.0028 * Math.sin(7 * b - 2 * s)) * (1 - 0.64 * s)
-        xyz
-          .copy(center)
-          .addScaledVector(cross, b * width)
-          .addScaledVector(normal, fold)
-        if (i === n) xyz.addScaledVector(v, -0.025 * (1 - Math.abs(b)))
+        const pinch = Math.exp(-((section - 7) ** 2) * 2.5) + Math.exp(-section * section)
+        const ridge = Math.sin(4.4 * b + section * 0.83) * pinch * 8
+        const drape = (1 - b * b) * Math.sin(section * 1.36 + 0.63 * b) * 10
+        const fold = unit * (ridge + drape + 4 * Math.sin(5 * b + section)) * (1 - release)
+        xyz.copy(center).addScaledVector(cross, b)
+        xyz.z += fold
+        xyz.z += release * cross.length() * 0.095 * Math.sin(4 * b + 7 * s - 16 * p)
+        const notch = step(0.86, 1, s) * (1 - Math.abs(b))
+        xyz.addScaledVector(v, -unit * 59 * notch)
         const floor = -1.465 - root.position.y
         xyz.y = Math.max(xyz.y, floor + 0.003 * Math.cos(8 * s + 3 * b))
         geom.attributes.position.setXYZ(k, xyz.x, xyz.y, xyz.z)
       }
-      for (let j = 0; j <= w; j++) point(cloth.geometry, i * (w + 1) + j, (j * 2) / w - 1)
+      for (let j = 0; j <= w; j++) {
+        const k = i * (w + 1) + j
+        const b = (j * 2) / w - 1
+        const band = (d, width) => Math.exp(-((d / width) ** 2))
+        const front = band(section - (side > 0 ? 2.12 : 1.92) + 0.28 * b, 0.5) * (1 - 0.63 * b * b)
+        const tailLight =
+          side > 0
+            ? band(b + 0.12 - 0.28 * Math.sin(section * 3), 0.45) * band(section - 8.03, 0.92)
+            : band(section - 8.25 - 0.26 * b, 0.34) * (1 - 0.75 * b * b)
+        const shade = band(section - 4.3, 1.12) + 0.58 * band(section - 0.57, 0.39)
+        luster.setX(k, (front + tailLight - shade) * (1 - release))
+        point(cloth.geometry, k, b)
+      }
       trims.forEach((o, k) => {
         point(o.geometry, 2 * i, k ? 1 : -1)
-        point(o.geometry, 2 * i + 1, k ? 1.024 : -1.024)
+        point(o.geometry, 2 * i + 1, k ? 1.004 : -1.004)
       })
     }
+    luster.needsUpdate = true
     for (const o of [cloth, ...trims]) {
       o.geometry.attributes.position.needsUpdate = true
       o.geometry.computeVertexNormals()
       o.frustumCulled = false
     }
   }
+  return { update, seam: cloth.geometry.attributes.position }
 }
 export function opening(scene, m) {
   const rose = add(scene, new T.Group(), ...origin.toArray())
@@ -278,44 +260,89 @@ export function opening(scene, m) {
     l.scale.setScalar(s)
   }
   const tie = add(rose, new T.Group(), -0.02, -0.174, 0.011)
-  const velvet = new T.MeshPhysicalMaterial({
-    color: '#710926',
-    roughness: 0.84,
+  const silk = new T.MeshPhysicalMaterial({
+    color: red.color,
+    roughness: 0.27,
     side: T.DoubleSide,
-    sheen: 1,
-    sheenColor: '#ed6078',
-    sheenRoughness: 0.56,
-    bumpMap: m.pile,
-    bumpScale: 0.00046,
+    anisotropy: 0.81,
+    sheen: 0.42,
+    sheenColor: red.sheenColor,
+    sheenRoughness: 0.31,
+    specularColor: '#f58997',
+    envMapIntensity: 0.82,
   })
-  velvet.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `
-    vec3 pile=texture2D(bumpMap,vBumpMapUv).rgb;
-    float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-    outgoingLight=outgoingLight*(.33+pile.r*1.57)+pile*vec3(.087,.065,.059)+vec3(.26,.044,.069)*fresnel*(.4+pile.r);
-    #include <opaque_fragment>`,
-    )
+  // The UVs travel with the cloth. A broad reflection runs across the
+  // warp as each fold turns, with fine threads visible only up close.
+  silk.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'attribute float luster; varying float foldLight;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n foldLight=luster;',
+      )
+    shader.fragmentShader =
+      'varying float foldLight;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      vec3 eyeDir = normalize(vViewPosition);
+      vec3 halfDir = normalize(eyeDir + normalize(vec3(-.52,.72,.63)));
+      vec3 weft = normalize(material.anisotropyT);
+      float across = dot(halfDir,weft);
+      float along = dot(halfDir,cross(normal,weft));
+      float silkBand = exp(-6.*across*across - 36.*along*along);
+      float thread = vUv.x * 70.;
+      float weave = 1.+.048*cos(6.283185*thread)*(1.-smoothstep(.15,.52,fwidth(thread)));
+      float shine = .29*silkBand+.4*pow(silkBand,6.)+.49*pow(max(0.,foldLight),1.65);
+      outgoingLight = (outgoingLight*.72 + diffuseColor.rgb*(.03+shine))*weave;
+      outgoingLight *= 1.+.69*min(foldLight,0.);
+      outgoingLight += vec3(.047,.014,.016)*shine*shine;
+      #include <opaque_fragment>`,
+      )
   }
-  const edge = tone('#bb5160', 0.52, 0.24, { side: T.DoubleSide })
-  const knot = mesh(tie, new T.SphereGeometry(1, 32, 24), velvet)
-  knot.rotation.z = 0.26
-  const positions = knot.geometry.attributes.position
-  for (let i = 0; i < positions.count; i++) {
-    const u = positions.getX(i),
-      v = positions.getY(i)
-    positions.setZ(
-      i,
-      positions.getZ(i) * (1 + 0.09 * Math.sin(12 * u + v * 2) + 0.055 * Math.cos(13 * v - u * 3)),
-    )
+  const edge = tone(red.color, 0.36, 0, { side: T.DoubleSide })
+  // Fold a strip over the two returns. Unroll that same fabric into
+  // the bridge between the released ends, keeping both edges connected.
+  const knot = mesh(
+    tie,
+    patch(24, 36, (u, v) => [u, v, 0]),
+    silk,
+  )
+  knot.geometry.setAttribute('luster', new T.BufferAttribute(new Float32Array(25 * 37), 1))
+  knot.frustumCulled = false
+  const left = new V(),
+    right = new V()
+  function unwrap(p) {
+    const open = crossing(p)
+    const pos = knot.geometry.attributes.position
+    for (let i = 0; i <= 36; i++) {
+      const t = i / 36
+      const a = tau * (t - 0.5)
+      for (let j = 0; j <= 24; j++) {
+        // Match each selvage to its moving end, including the twist.
+        left.fromBufferAttribute(loops[0].seam, 24 - j)
+        right.fromBufferAttribute(loops[1].seam, j)
+        const b = j / 12 - 1
+        const r =
+          (0.014 + 0.0012 * Math.cos(7 * b + a)) * (1 - 0.12 * step(0.04, 0.145, p) + 0.22 * open)
+        const x = b * 0.013 + 0.003 * Math.sin(a)
+        const y = r * Math.sin(a) - b * 0.003
+        const bend = 4 * t * (1 - t)
+        // Keep the seams sewn together throughout the unroll.
+        const blend = open + (1 - open) * (1 - step(0, 0.38, bend))
+        pos.setXYZ(
+          i * 25 + j,
+          x * (1 - blend) + (left.x * (1 - t) + right.x * t - (0.013 + b * 0.008) * bend) * blend,
+          y * (1 - blend) + (left.y * (1 - t) + right.y * t + (0.014 - b * 0.005) * bend) * blend,
+          (r * Math.cos(a) + 0.008) * (1 - blend) +
+            (left.z * (1 - t) + right.z * t + 0.009 * bend) * blend,
+        )
+      }
+    }
+    pos.needsUpdate = true
+    knot.geometry.computeVertexNormals()
   }
-  knot.geometry.computeVertexNormals()
-  const loops = [-1, 1].map((s) => bight(tie, s, velvet, edge))
-  const charm = add(tie, new T.Group(), 0.002, -0.027, 0.039)
-  const gleam = medallion(charm, m)
-  const bail = mesh(tie, new T.TorusGeometry(0.013, 0.0016, 8, 28), m.brass, 0, -0.013, 0.031)
-  bail.rotation.y = 1.08
+  const loops = [-1, 1].map((s) => bight(tie, s, silk, edge))
   // The departing guard petal has the same velvet shader as its neighbours.
   // Its curved outer lip folds back and catches the warm light as it banks.
   const blade = patch(32, 26, (u, v) => {
@@ -349,27 +376,16 @@ export function opening(scene, m) {
       contact.visible = false
       return
     }
-    const slide = step(0.16, 0.235, p)
-    const flat = step(0.288, 0.306, p)
     key.intensity = (0.23 + 0.013 * Math.sin(t * 5)) * (1 - step(0.4, 0.81, p))
     // A breeze passes through the stem. The tied silk follows until its
-    // weight transfers to the falling knot.
+    // last fold slips free.
     const sway =
       (1 - step(0.12, 0.24, p)) * (0.0037 * Math.sin(1.57 * t) + 0.0015 * Math.sin(0.68 * t))
     rose.position.x = origin.x + sway
     rose.rotation.z = -1.84 * sway
     pin(p, tie.position)
-    knot.scale.set(0.032 + 0.011 * slide, 0.034 - 0.023 * slide, 0.027 - 0.015 * slide)
-    knot.rotation.z = 0.26 - 0.53 * slide
-    loops.forEach((fn) => fn(p))
-    charm.position.set(0.002, -0.027 + 0.015 * slide, 0.039 - 0.009 * slide)
-    bail.position.set(0.002, charm.position.y + 0.014, charm.position.z - 0.009)
-    gleam.value = 0.22 * Math.cos(t * 1.5) + 0.36 * Math.sin(p * 38)
-    charm.rotation.set(
-      -0.055 * Math.sin(t * 2) * (1 - flat) - (flat * pi) / 2,
-      (-0.32 + 0.07 * Math.sin(t * 1.58) + slide * 0.39) * (1 - flat),
-      0.042 * Math.sin(t * 2.5) * (1 - flat) + pendulum(p),
-    )
+    loops.forEach((loop) => loop.update(p))
+    unwrap(p)
     const f = step(0.29, 0.622, p)
     fall.visible = true
     fall.position.copy(looseAt(p))

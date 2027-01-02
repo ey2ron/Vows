@@ -168,9 +168,10 @@ export async function setup(canvas, reduced, signal) {
   const sky = twilight(scene, m.glow)
   const roses = plantGarden(scene, batch, m, wind)
   const fountain = stonework(scene, m, batch, roses)
-  const candles = lanterns(scene, m, batch)
+  const candles = lanterns(scene, m, batch, roses)
   const rose = opening(scene, m)
   const cards = displays(scene, m, carving, image, roses)
+  roses.settle()
   batch.flush()
   const panels = cards.map((c) => c.panel),
     ray = new T.Raycaster()

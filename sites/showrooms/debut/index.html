@@ -13,18 +13,31 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23721e30' d='M2 7h36v26H2z'/%3E%3Cpath fill='none' stroke='%23fff8ef' stroke-width='2' d='m2 8 18 13L38 8'/%3E%3C/svg%3E"
     />
+    <link rel="stylesheet" href="/src/styles/preloader.css" />
   </head>
   <body class="loading" style="margin: 0; background: #160d19">
-    <div
-      id="loader"
-      aria-label="Preparing the rose garden"
-      style="position: fixed; inset: 0; z-index: 20; background: #200e18"
-    >
+    <div id="loader" role="status" aria-label="Preparing the rose garden">
       <picture
         ><source media="(max-aspect-ratio: 77/100)" srcset="/assets/rose-phone.jpg" />
         <source media="(min-aspect-ratio: 198/100)" srcset="/assets/rose-wide.jpg" />
-        <img src="/assets/rose.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover"
+        <img src="/assets/rose.jpg" alt=""
       /></picture>
+      <div class="signature" aria-hidden="true">
+        <svg
+          viewBox="0 0 100 104"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            pathLength="1"
+            d="M47 98 Q61 78 50 60 C25 55 35 27 12 23 Q33 17 52 37 Q70 17 88 22 C68 30 77 56 50 60 M37 50 Q38 41 52 37 M22 22 C25 7 43 9 50 15 C65 5 78 13 79 22 M32 26 C33 13 63 13 65 26 M42 29 C39 21 57 19 56 26 Q55 31 49 28 M53 76 Q39 60 20 67 Q34 81 53 76 M51 88 Q58 66 83 65 Q77 81 51 88"
+          />
+        </svg>
+        Eighteen Roses
+      </div>
     </div>
     <div id="root" inert></div>
     <noscript>Enable JavaScript to explore Choose Forever invitations.</noscript>

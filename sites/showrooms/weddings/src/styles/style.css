@@ -153,6 +153,10 @@ body.evening {
   color: var(--wine);
   transform: rotate(-5deg);
 }
+/* Keep the script's natural w–s join. */
+#home span {
+  margin-left: 0.04em;
+}
 .evening #home {
   color: var(--chrome);
 }

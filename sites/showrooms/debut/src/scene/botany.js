@@ -1,3 +1,4 @@
+import { settleFlowers } from './flowerContacts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { arches } from '../invitations/lights'
@@ -15,10 +16,11 @@ export function petalColor(shader) {
 }
 // Flowers face local +Z. Overlapping petals wrap around an asymmetric spiral.
 // The foot of each petal is pinched and dark. Its lip turns out and back down.
-export function bloom(seed, detail = 0) {
+export function bloom(seed, detail = 0, garden = false) {
   const rng = randomSequence(seed),
     parts = []
-  const count = [15, 26, 41, 9][detail]
+  const count = garden ? [26, 34, 41, 15][detail] : [15, 26, 41, 9][detail]
+  const openness = garden ? 0.98 + 0.105 * sin(seed * 3.7) : 1
   for (let k = 0; k < count; k++) {
     const f = pow((k + 0.45) / count, 0.73),
       outer = step(0.37, 1, f)
@@ -29,26 +31,36 @@ export function bloom(seed, detail = 0) {
       tilt = (rng() - 0.5) * 0.2
     // The guard petals on a tea rose lean away at unequal angles. Each
     // blade has its own lip, a soft central notch and a rolled shoulder.
-    const guard = (detail === 2 ? 1 : 0.58) * (0.31 + 0.69 * outer)
+    const guard = (detail === 2 || garden ? 1 : 0.58) * (0.31 + 0.69 * outer)
     const notch = 0.14 * sin(bend * 11)
     const roll = 0.53 + 0.38 * cos(3.3 * bend)
+    // Concentrate subdivisions at the rolled lip and the outer guard petals.
+    const cols = garden ? [12, 16, 44, 6][detail] + Math.round(outer * 4) : [7, 10, 44, 4][detail]
+    const rows = garden ? [8, 11, 26, 4][detail] : [5, 7, 26, 3][detail]
     parts.push(
-      patch([7, 10, 44, 4][detail], [5, 7, 26, 3][detail], (u, v) => {
+      patch(cols, rows, (u, t) => {
+        const v = garden ? sin(t * pi * 0.5) : t
         const s = 2 * u - 1,
           edge = pow(abs(s), 2.8),
           lip = step(0.72, 1, v)
-        const w = extent * (0.45 + 0.79 * sin(v * 1.97)) * (1 - 0.1 * edge)
+        const w =
+          (garden ? 0.92 + 0.045 * f : 1) *
+          extent *
+          (0.45 + 0.79 * sin(v * 1.97)) *
+          (1 - 0.1 * edge)
         const a = angle + s * w + 0.39 * (v - 0.6) + 0.09 * sin(v * 4 + bend)
         const curl =
           (0.012 + 0.19 * outer) * lip * (1 + 0.25 * sin(6 * s + bend) + 0.2 * sin(11 * s))
         const nick =
-          detail === 2 ? 0.036 * Math.exp(-((s - notch) ** 2) * 320) * (1 + 0.7 * cos(bend * 8)) : 0
+          detail === 2 || garden
+            ? 0.036 * Math.exp(-((s - notch) ** 2) * 320) * (1 + 0.7 * cos(bend * 8))
+            : 0
         const flank = step(0.59, 1, v) * guard * (1 - 0.6 * edge)
         const ripple =
           0.032 * sin(4 * s + bend * 1.7) +
           0.011 * cos(17 * s + bend) +
           0.004 * sin(35 * s + 1.12 * bend)
-        const r =
+        let r =
           flank *
             (roll * (0.106 * sin(bend * 2.17) + 0.065 * sin(5 * s + bend * 3)) + ripple - nick) +
           size *
@@ -60,7 +72,7 @@ export function bloom(seed, detail = 0) {
               0.041 * f * lip * sin(5 * s + 2 * bend) +
               0.008 * lip * sin(20 * s + bend))
         const height = (0.91 + 0.127 * sin(f * pi) - 0.31 * outer + tilt) * v - 0.19 * edge * v
-        const z =
+        let z =
           flank *
             (0.094 * s * cos(2 * bend) + 0.039 * sin(7 * s + bend * 3) + 0.78 * ripple - nick) +
           height -
@@ -69,6 +81,16 @@ export function bloom(seed, detail = 0) {
           v * v * (0.049 * sin(5 * s + bend) + 0.022 * cos(11 * s + bend) + 0.008 * sin(20 * s)) -
           0.038 * s +
           0.018 * f * lip * Math.sin(17 * s + bend)
+        if (garden) {
+          // Sweep the edges inward at the base and roll the lip back over
+          // itself. Tighter buds stand taller than the open flowers.
+          const fold = sin(6.4 * s + bend + 1.3 * v)
+          r *= openness + 0.095 * outer * lip
+          r += flank * (0.054 * fold + 0.027 * sin(12 * s + bend))
+          z += (1 - openness) * outer * v + 0.12 * sin(pi * v) * outer
+          z -= outer * step(0.87, 1, v) * (0.078 + 0.038 * fold)
+          z += 0.08 * sin(bend + 2.7 * s) * v * v
+        }
         const light =
           (0.018 + 1.07 * pow(v, 3.05)) *
           (0.65 + 0.38 * f) *
@@ -88,14 +110,17 @@ export function bloom(seed, detail = 0) {
   return merged
 }
 export function leaflet(high = false, distant = false) {
-  return patch(high ? 18 : distant ? 2 : 4, high ? 66 : distant ? 3 : 7, (u, t) => {
+  return patch(high ? 18 : distant ? 4 : 6, high ? 66 : distant ? 6 : 18, (u, t) => {
     const s = 2 * u - 1
-    const w = pow(sin(t * pi), 0.76) * (0.36 - 0.11 * t) * (1 + 0.047 * sin(t * 36 * pi + 2 * s))
+    const teeth = high ? 1 : 1 - 0.065 * pow(abs(sin(t * pi * 9)), 4)
+    const w =
+      teeth * pow(sin(t * pi), 0.76) * (0.36 - 0.11 * t) * (1 + 0.047 * sin(t * 36 * pi + 2 * s))
     const c = (0.37 + 0.56 * sin(t * 2.3)) * (1 - 0.2 * abs(s))
     return [
       w * s,
       t,
-      0.18 * sin(pi * t) -
+      (high ? 0 : sin(pi * t) * (0.065 * abs(s) + 0.095 * s * cos(4 * t))) +
+        0.18 * sin(pi * t) -
         0.135 * t * t +
         0.111 * abs(s) * sin(pi * t) +
         0.022 * sin(13 * t + 3 * s) * s * s +
@@ -143,13 +168,36 @@ export function plantGarden(scene, batch, m, wind) {
     depthPacking: T.RGBADepthPacking,
     side: T.DoubleSide,
   })
-  const heads = [bloom(34), bloom(561), bloom(177, 1)]
+  const varieties = [34, 561, 177, 728, 1033]
+  const heads = varieties.map((seed, i) => bloom(seed, i < 2 ? 0 : 1, true))
   const loose = petal(),
     velvet = tone('#b40726', 0.65, 0, { side: T.DoubleSide })
   batch.simplify(leaf, leaflet(false, true), 10)
   batch.simplify(loose, petal(true), 7)
-  heads.forEach((g, i) => batch.simplify(g, bloom([34, 561, 177][i], 3), i === 2 ? 11 : 13))
-  const sources = []
+  heads.forEach((g, i) => batch.simplify(g, bloom(varieties[i], 3, true), i === 2 ? 11 : 13))
+  const flowers = [],
+    columns = [],
+    sources = []
+  function column(x, z, radius, top) {
+    columns.push({ x, z, radius, top })
+  }
+  // Measure both detail levels about the same stem attachment point.
+  const radii = new Map()
+  for (const head of heads) {
+    let radius = 0
+    for (const g of [head, batch.levels.get(head).distant]) {
+      const pos = g.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        // Include the vertex shader's maximum local displacement and the
+        // deepest petal scale. Both wind axes may peak simultaneously.
+        const y = pos.getY(i)
+        const x = abs(pos.getX(i)) + 0.046 * (0.46 + Math.max(0, y))
+        const z = abs(pos.getZ(i)) + 0.037 * abs(y)
+        radius = Math.max(radius, Math.hypot(x, y, z * 1.08))
+      }
+    }
+    radii.set(head, radius)
+  }
   for (const finish of [red, foliage, foliage.userData.depth, m.limb]) {
     finish.customProgramCacheKey = () => (finish === red ? 'rose' : 'leaf')
     finish.onBeforeCompile = (shader) => {
@@ -161,7 +209,16 @@ export function plantGarden(scene, batch, m, wind) {
           `
       float fiber=texture2D(bumpMap,vBumpMapUv).r;
       float edge=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.);
-      outgoingLight=outgoingLight*(.41+fiber*1.36)+diffuseColor.rgb*edge*.19;
+      float height = vBumpMapUv.y;
+      float rim = smoothstep(.75,1.,height);
+      float backlight = clamp(.52 + .4*normal.y - .24*normal.x,0.,1.);
+      // Soften transmitted light near the exposed edge and darken the
+      // overlapping bases. Preserve the individual blush and ivory tints.
+      outgoingLight *= (.41 + fiber*1.46)*(.36+.64*smoothstep(.22,.88,height));
+      outgoingLight += diffuseColor.rgb*(.095 + .12*rim + edge*.14)*backlight;
+      outgoingLight += diffuseColor.rgb*vec3(.15,.082,.05)*smoothstep(.35,.92,height);
+      outgoingLight += vec3(.081,.012,.005)*edge*(.45+fiber)*height;
+      outgoingLight += sqrt(max(diffuseColor.rgb,vec3(0.)))*rim*(.023+.049*edge);
       #include <opaque_fragment>`,
         )
       shader.vertexShader =
@@ -179,6 +236,8 @@ export function plantGarden(scene, batch, m, wind) {
         )
     }
   }
+  // Leave a pocket around the opening rose and the loose ends of its bow.
+  column(-1.53, 2.69, 0.33, 1.72)
   // A second shoot grows just outside each trellis, with alternately
   // spaced leaf pairs turning away from the iron rail.
   const shoots = randomSequence(319)
@@ -228,8 +287,8 @@ export function plantGarden(scene, batch, m, wind) {
   const axis = new T.Vector3(),
     angles = new T.Euler()
   const shades = ['#bc0527', '#94051e', '#db092c', '#9e0a22', '#ce1528', '#fb3646']
-  function cluster(x, y, z, r, champagne = false, large = false) {
-    const rot = (rng() - 0.5) * 2.7
+  function cluster(x, y, z, r, champagne = false, large = false, facing = null, root = null) {
+    const rot = (facing ?? -Math.sign(x) * 0.33) + (rng() - 0.5) * (facing === null ? 1.82 : 0.83)
     const tint = champagne
       ? rng() < 0.5
         ? '#ffcca3'
@@ -238,33 +297,119 @@ export function plantGarden(scene, batch, m, wind) {
         ? '#ff8a91'
         : shades[Math.floor(rng() * shades.length)]
     const high = rng() < 0.145 || large
-    const head = heads[high ? 2 : rng() > 0.5 ? 0 : 1]
+    const variety = high ? 2 : rng() > 0.5 ? 0 : 1
+    const head =
+      heads[large || high ? 2 + Math.floor(abs(sin(x * 25 + y * 7 + z * 83)) * 2.999) : variety]
     const depth = r * (0.78 + 0.3 * rng())
-    const pitch = rng() * 1.64 - 0.82,
+    const pitch = (rng() - 0.5) * (facing === null ? 1.05 : 0.72) + (y < 1.8 ? -0.25 : 0.12),
       roll = tau * rng()
-    place(head, red, x, y, z, r, r, depth, pitch, rot, roll, tint)
-    place(cup, m.limb, x, y, z, r, r, depth, pitch, rot, roll, new T.Color(0.92, 1.51, 0.78))
-    axis.set(0, 0, -depth * 0.76).applyEuler(angles.set(pitch, rot, roll, 'YXZ'))
-    if (y > 1.5 && rng() < 0.23) sources.push([x, y, z, r])
+    const shed = y > 1.5 && rng() < 0.23
+    const leaves = []
     for (let j = 0; j < 6; j++) {
       const a = tau * rng(),
-        s = r * (0.98 + rng() * 1.22) * (large ? 0.8 : 1)
-      const k = 0.31 + rng() * 0.76
-      place(
-        leaf,
-        foliage,
-        x + axis.x - 0.05 * r * sin(a),
-        y + axis.y + 0.05 * r * cos(a),
-        z + axis.z,
-        s,
-        s,
-        s,
-        rng() * 1.9 - 1,
-        rng() * 2 - 1,
-        a,
-        new T.Color(k, k, 0.88 * k),
-      )
+        s = r * (1.1 + rng() * 1.18) * (large ? 0.8 : 1)
+      const k = 0.47 + rng() * 0.76
+      leaves.push({ a, s, k, rx: rng() * 0.92 - 0.69, ry: rot + rng() * 0.96 - 0.48 })
     }
+    flowers.push({
+      x,
+      y,
+      z,
+      base: { x, y, z },
+      root,
+      radius: r * radii.get(head) + 0.002,
+      r,
+      head,
+      depth,
+      pitch,
+      rot,
+      roll,
+      tint,
+      shed,
+      leaves,
+    })
+  }
+  function settle() {
+    settleFlowers(flowers, columns)
+    for (const {
+      x,
+      y,
+      z,
+      base,
+      root,
+      r,
+      head,
+      depth,
+      pitch,
+      rot,
+      roll,
+      tint,
+      shed,
+      leaves,
+    } of flowers) {
+      place(head, red, x, y, z, r, r, depth, pitch, rot, roll, tint)
+      place(cup, m.limb, x, y, z, r, r, depth, pitch, rot, roll, new T.Color(0.92, 1.51, 0.78))
+      axis.set(0, 0, -depth * 0.76).applyEuler(angles.set(pitch, rot, roll, 'YXZ'))
+      if (shed) sources.push([x, y, z, r])
+      // Extend a stem from the original branch to the relocated calyx.
+      const dx = x + axis.x - (root ?? base).x,
+        dy = y + axis.y - (root ?? base).y,
+        dz = z + axis.z - (root ?? base).z
+      const length = Math.hypot(dx, dy, dz)
+      if (length > 0.02) {
+        place(
+          twig,
+          m.limb,
+          x + axis.x - dx / 2,
+          y + axis.y - dy / 2,
+          z + axis.z - dz / 2,
+          0.009,
+          length,
+          0.009,
+          Math.acos(dy / length),
+          Math.atan2(dx, dz),
+        )
+      }
+      if (root) {
+        // Grow branching leaf pairs above the vase neck.
+        for (let i = 0; i < 4; i++) {
+          const t = 0.38 + i * 0.125,
+            a = roll + i * 2.4
+          const size = 0.22 + 0.072 * sin(a)
+          place(
+            leaf,
+            foliage,
+            root.x + dx * t,
+            root.y + dy * t,
+            root.z + dz * t,
+            size,
+            size,
+            size,
+            0.42 * sin(a),
+            rot,
+            a,
+            new T.Color(0.86, 1.2, 0.75),
+          )
+        }
+      }
+      for (const { a, s, k, rx, ry } of leaves) {
+        place(
+          leaf,
+          foliage,
+          x + axis.x - 0.05 * r * sin(a),
+          y + axis.y + 0.05 * r * cos(a),
+          z + axis.z,
+          s,
+          s,
+          s,
+          rx,
+          ry,
+          a,
+          new T.Color(k, k, 0.88 * k),
+        )
+      }
+    }
+    flowers.length = 0
   }
   // An arched stem with branches trailing below the crown.
   for (const [bay, z] of arches.entries()) {
@@ -276,16 +421,22 @@ export function plantGarden(scene, batch, m, wind) {
         const r = 2.28 + 0.14 * cos(40 * t + j * 2)
         const x = -r * cos(a),
           y = 2.35 * Math.min(1, t * 4, (1 - t) * 4) + 1.89 * sin(a)
-        const depth = z + 0.22 * sin(40 * t + j * 2)
+        // Wind around the exposed side of each shaft, clear of the base and capital.
+        const post = 1 - step(2.35, 2.75, y)
+        const depth = z + 0.22 * sin(40 * t + j * 2) * (1 - post) + 0.28 * post
         nodes.push([x, y, depth])
-        if (rng() < 0.47 && j > 0) continue
+        // Stagger blooms along the three vines instead of stacking roses
+        // at the same height. Keep occasional pairs on the front vine.
+        if ((i + j + bay) % 4 !== 0 && !(j === 0 && i % 9 === 1)) continue
         const lush = bay === 4 || bay === 5
         cluster(
           x + 0.15 * (rng() - 0.5),
-          y + 0.22 * (rng() - 0.5),
-          depth + 0.11,
+          Math.max(0.27, y + 0.22 * (rng() - 0.5)),
+          depth + 0.11 + 0.085 * post,
           (0.086 + 0.122 * rng()) * (lush ? 1.18 : 1),
           bay === 3 && x > 1 && rng() < 0.78,
+          false,
+          post ? -Math.sign(x) * 0.35 : null,
         )
         if (i % 8 === 0 && i > 12 && i < 44) {
           const length = rng() * 0.53 + 0.14
@@ -315,8 +466,8 @@ export function plantGarden(scene, batch, m, wind) {
     }
   }
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 245; i++) {
-      const z = 4 - rng() * 45
+    for (let i = 0; i < 80; i++) {
+      const z = 4 - ((i + rng()) / 80) * 45
       const x = side * ((z < -19 && z > -26 ? 3.75 : 2.55) + 0.66 * rng())
       const y = 0.12 + rng() ** 1.6 * 1.17
       cluster(x, y, z, 0.095 + rng() * 0.15, x > 0 && z < -8 && z > -12)
@@ -391,5 +542,5 @@ export function plantGarden(scene, batch, m, wind) {
     }
     drift.instanceMatrix.needsUpdate = true
   }
-  return { cluster, fall }
+  return { cluster, column, settle, fall }
 }

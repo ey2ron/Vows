@@ -157,35 +157,41 @@ export function stonework(scene, m, batch, flowers) {
     for (const side of [-1, 1]) {
       const x = side * 2.32
       place(shaft, m.stone, x, 0, z)
+      flowers.column(x, z, 0.29, 2.35)
       for (let n = 1; n <= 5; n++) place(mortise, m.bronze, x, 0.29 + n * 0.371, z)
       m.shadow(scene, x, 0.008, z, 1.44)
-      for (let j = 0; j < 6; j++)
+      for (let j = 0; j < 6; j += 2)
         flowers.cluster(
           x + 0.145 * sin(j),
           1.88 + j * 0.191,
-          z + 0.29,
+          z + 0.47,
           0.13 + rng() * 0.077,
           i === 3 && side === 1,
+          false,
+          -side * 0.35,
         )
       const ux = side * 2.065,
         uz = z - 1.53
       if (z < -33 || (i === 0 && side === -1)) continue
       place(foot, m.stone, ux, 0, uz)
       place(urn, m.marble, ux, 0.72, uz)
+      flowers.column(ux, uz, 0.338, 1.315)
       for (let j = 0; j < 14; j++) {
         const a = (tau * j) / 14
         place(orb, m.marble, ux + 0.247 * cos(a), 1.13, uz + 0.247 * sin(a), 0.072, 0.14, 0.072)
       }
-      for (let j = 0; j < 14; j++) {
+      for (let j = 0; j < 7; j++) {
         const a = j * 2.4,
-          d = 0.34 * Math.sqrt(j / 14)
+          d = 0.34 * Math.sqrt(j / 7)
         flowers.cluster(
           ux + cos(a) * d,
-          1.62 - 0.83 * d + rng() * 0.12,
+          1.68 - 0.59 * d + rng() * 0.12,
           uz + sin(a) * d,
           0.115 + 0.047 * rng(),
           (i === 2 || i === 3) && side > 0,
           true,
+          null,
+          { x: ux + cos(a) * d * 0.28, y: 1.19, z: uz + sin(a) * d * 0.28 },
         )
       }
       m.shadow(scene, ux, 0.01, uz, 1.35)
@@ -302,12 +308,13 @@ export function stonework(scene, m, batch, flowers) {
   }
   // A rose-lined recess for the vellum portrait, and tight climbing sprays
   // up the pavilion columns. All branches start inside the masonry.
-  for (let j = 0; j < 19; j++) {
+  for (let j = 0; j < 19; j += 2) {
     const a = (j * pi) / 18,
       x = 2.29 + cos(a),
       y = 1.46 + 1.04 * sin(a)
     flowers.cluster(x, y, -11.4, 0.135 + 0.065 * rng(), true, true)
   }
+  flowers.column(-0.58, -23.9, 1.5, 0.561)
   // Trail down the sides and rear of the basin, clear of the lens on
   // the right. Each tip bends out over the rim.
   for (let j = 0; j < 15; j++) {
@@ -315,12 +322,12 @@ export function stonework(scene, m, batch, flowers) {
     const ends = []
     for (let k = 0; k < 6; k++) {
       const dir = a + 0.047 * sin(1.7 * k + j),
-        r = 1.2 + 0.075 * k
+        r = 1.435 + 0.051 * k
       const x = -0.58 + r * sin(dir),
-        y = 0.53 + 0.16 * sin(0.94 * k) - 0.039 * k,
+        y = 0.682 + 0.094 * sin(0.94 * k) - 0.065 * k,
         z = -23.9 + r * cos(dir)
       ends.push([x, y, z])
-      if (k % 2 === 0 || k === 5) flowers.cluster(x, y, z, 0.069 + 0.041 * rng())
+      if (k === 1 || k === 4) flowers.cluster(x, y, z, 0.069 + 0.041 * rng())
     }
     mesh(scene, tube(ends, 0.013, 5, 11), m.limb)
   }
@@ -397,12 +404,25 @@ export function stonework(scene, m, batch, flowers) {
     )
     place(rib, m.brass, 0, 0, Z, 1, 1, 1, 0, a - pi / 2)
     place(shaft, m.marble, x, 0.25, z, 1.1, 1.44, 1.1)
+    flowers.column(x, z, 0.319, 3.634)
     m.shadow(scene, x, 0.275, z, 1.22)
     for (let k = 0; k < 12; k++) {
       const r = a + (tau * k) / 144
       place(orb, beads, 2.92 * sin(r), 3.46 - 0.39 * sin((k * pi) / 12), Z + 2.92 * cos(r), 0.021)
-      flowers.cluster(3.12 * sin(r), 3.56 + rng() * 0.34, Z + 3.12 * cos(r), 0.12 + rng() * 0.1)
-      if (k < 11) flowers.cluster(x + 0.255 * cos(k), 0.55 + k * 0.276, z + 0.25 * sin(k), 0.174)
+      if (k % 3 === 0)
+        flowers.cluster(3.12 * sin(r), 3.56 + rng() * 0.34, Z + 3.12 * cos(r), 0.12 + rng() * 0.1)
+      if (k % 2 === 0) {
+        const radius = k === 0 || k === 10 ? 0.46 : 0.395
+        flowers.cluster(
+          x + radius * cos(k),
+          0.55 + k * 0.276,
+          z + radius * sin(k),
+          0.174,
+          false,
+          false,
+          pi / 2 - k,
+        )
+      }
     }
   }
   const flow = fountain(scene, m, batch)
@@ -421,65 +441,187 @@ function fountain(scene, m, { place }) {
   const x = -0.58,
     z = -23.9
   m.shadow(scene, x, 0.008, z, 4.5)
-  for (let i = 0; i < 3; i++) {
-    const circ = mesh(
-      scene,
-      new T.TorusGeometry(1.41 + i * 0.02, 0.014, 6, 64),
-      m.brass,
-      x,
-      0.411 + i * 0.042,
-      z,
-    )
-    circ.rotation.x = pi / 2
+
+  // Aged limestone. Lay out the texture by distance along the mouldings,
+  // so a narrow bead has the same grain size as the broad coping.
+  const stone = m.stone.clone()
+  stone.vertexColors = true
+  stone.color.set('#ead5bc')
+  stone.roughness = 0.56
+  stone.envMapIntensity = 1.36
+  stone.bumpScale = 0.0026
+  function carve(profile, lobes, repeats) {
+    const geometry = turn(profile, 192)
+    const { position, uv } = geometry.attributes
+    const colors = []
+    let distance = 0
+    for (let i = 0; i < position.count; i++) {
+      const j = i % profile.length
+      const [r, y, relief = 0, light = 1] = profile[j]
+      const u = uv.getX(i),
+        a = tau * u
+      distance = j ? distance + Math.hypot(r - profile[j - 1][0], y - profile[j - 1][1]) : 0
+      const flute = Math.pow(0.5 + 0.5 * cos(lobes * a), 0.68)
+      const radius = r + relief * flute
+      position.setXYZ(i, radius * sin(a), y, radius * cos(a))
+      uv.setXY(i, u * repeats, distance * 1.8)
+      const shade = light * (1 - Math.min(0.34, relief * 11) * (1 - flute))
+      colors.push(shade, shade, shade)
+    }
+    geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    geometry.computeVertexNormals()
+    const o = mesh(scene, geometry, stone, x, 0, z)
+    o.castShadow = true
   }
-  const rim = turn(
+  carve(
     [
-      [1.49, 0],
-      [1.49, 0.09],
-      [1.41, 0.125],
-      [1.36, 0.23],
-      [1.39, 0.36],
-      [1.47, 0.41],
-      [1.48, 0.51],
-      [1.43, 0.55],
-      [1.32, 0.55],
-      [1.3, 0.49],
-      [1.29, 0.2],
-      [0, 0.14],
+      [1.51, 0],
+      [1.51, 0.063],
+      [1.495, 0.085],
+      [1.455, 0.096],
+      [1.455, 0.122],
+      [1.423, 0.14],
+      [1.38, 0.148, 0, 0.66],
+      [1.35, 0.18, 0.012],
+      [1.344, 0.34, 0.033],
+      [1.374, 0.382, 0.01],
+      [1.4, 0.397, 0, 0.68],
+      [1.42, 0.41],
+      [1.424, 0.434],
+      [1.405, 0.446, 0, 0.66],
+      [1.46, 0.463],
+      [1.493, 0.484],
+      [1.495, 0.521],
+      [1.48, 0.55],
+      [1.455, 0.561],
+      [1.329, 0.561],
+      [1.307, 0.545],
+      [1.296, 0.514],
+      [1.296, 0.47, 0, 0.53],
+      [1.285, 0.21, 0, 0.42],
+      [0, 0.18],
     ],
-    64,
+    48,
+    14,
   )
-  mesh(scene, rim, m.marble, x, 0, z)
+  // Turned foot, reeded baluster and scalloped underside of the first bowl.
+  carve(
+    [
+      [0.43, 0.2],
+      [0.43, 0.477, 0, 0.5],
+      [0.415, 0.516],
+      [0.37, 0.533],
+      [0.345, 0.55],
+      [0.345, 0.57],
+      [0.31, 0.589],
+      [0.253, 0.603, 0, 0.69],
+      [0.25, 0.622],
+      [0.275, 0.644],
+      [0.271, 0.664],
+      [0.245, 0.685, 0.009],
+      [0.19, 0.735, 0.03],
+      [0.158, 0.818, 0.026],
+      [0.151, 0.855, 0.012],
+      [0.157, 0.866],
+      [0.19, 0.88],
+      [0.19, 0.902],
+      [0.157, 0.911, 0, 0.65],
+      [0.19, 0.934],
+      [0.267, 0.94],
+      [0.291, 0.958],
+      [0.286, 0.976, 0, 0.63],
+      [0.318, 0.994, 0.012],
+      [0.415, 1.003, 0.034],
+      [0.537, 1.035, 0.041],
+      [0.644, 1.084, 0.031],
+      [0.72, 1.147, 0.009],
+      [0.736, 1.167],
+      [0.733, 1.181, 0, 0.58],
+      [0.769, 1.19],
+      [0.789, 1.207],
+      [0.789, 1.228],
+      [0.778, 1.241],
+      [0.735, 1.241],
+      [0.712, 1.218, 0, 0.65],
+      [0.68, 1.144],
+      [0.44, 1.1],
+      [0, 1.076],
+    ],
+    24,
+    5,
+  )
+  carve(
+    [
+      [0.214, 1.087],
+      [0.212, 1.243, 0, 0.52],
+      [0.199, 1.268],
+      [0.157, 1.28],
+      [0.139, 1.294, 0, 0.64],
+      [0.147, 1.311],
+      [0.127, 1.328, 0.008],
+      [0.093, 1.404, 0.019],
+      [0.092, 1.467, 0.016],
+      [0.132, 1.498],
+      [0.133, 1.519],
+      [0.115, 1.53, 0, 0.68],
+      [0.171, 1.549, 0.012],
+      [0.246, 1.57, 0.025],
+      [0.324, 1.612, 0.027],
+      [0.377, 1.662, 0.01],
+      [0.39, 1.688],
+      [0.39, 1.699, 0, 0.65],
+      [0.417, 1.71],
+      [0.428, 1.728],
+      [0.426, 1.751],
+      [0.411, 1.762],
+      [0.377, 1.762],
+      [0.351, 1.731],
+      [0.32, 1.69],
+      [0, 1.625],
+    ],
+    16,
+    3,
+  )
+  // A weathered bronze bubbler at the centre of the upper pool.
   mesh(
     scene,
     turn(
       [
-        [0.46, 0.18],
-        [0.44, 0.43],
-        [0.28, 0.57],
-        [0.19, 0.76],
-        [0.23, 0.94],
-        [0.56, 1.02],
-        [0.79, 1.18],
-        [0.81, 1.24],
-        [0.73, 1.25],
-        [0.18, 1.16],
-        [0.13, 1.58],
-        [0.4, 1.73],
-        [0.43, 1.8],
-        [0, 1.81],
+        [0.103, 1.65],
+        [0.088, 1.773],
+        [0.074, 1.793],
+        [0.045, 1.804],
+        [0.042, 1.84],
+        [0.054, 1.846],
+        [0.054, 1.862],
+        [0.033, 1.867],
+        [0.028, 1.825],
       ],
       48,
     ),
-    m.marble,
+    m.bronze,
     x,
     0,
     z,
   )
+  // Warm submerged lights graze the fluting above each waterline.
+  for (const [height, power, reach] of [
+    [0.54, 0.43, 1.17],
+    [1.29, 0.18, 0.83],
+  ]) {
+    const lamp = add(
+      scene,
+      new T.PointLight('#ffcb8f', power, reach, 1.6),
+      x + reach * 0.36,
+      height,
+      z + reach * 0.33,
+    )
+    lamp.castShadow = false
+  }
   return runningWater(scene, m, place, x, z)
 }
 
-export function lanterns(scene, m, { place }) {
+export function lanterns(scene, m, { place }, flowers) {
   const rng = randomSequence(4107)
   const gold = m.brass
   gold.side = T.DoubleSide
@@ -654,6 +796,7 @@ export function lanterns(scene, m, { place }) {
     return o
   }
   function candle(x, y, z, r, h, index) {
+    if (index < 0) flowers.column(x, z, r + 0.035, y + h + 0.125)
     place(
       pillar,
       wax,

@@ -1,9 +1,9 @@
-import { bindVenueDrag, followScroll } from '@shared/animations/venue'
+import { bindVenueDrag } from '@shared/animations/venue'
 import { lightTimes } from '../invitations/lights'
 import { prepareGarden } from './preloader'
 import { designs } from '../invitations/designs'
 export const stops = [
-  'Crimson rose with a velvet bow and a gold eighteen charm',
+  'Crimson rose with a narrow scarlet silk bow',
   'The rose walk',
   ...designs.map((t) => t.title),
   'The eighteenth light',
@@ -94,6 +94,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     elapsed: number
     duration: number
     intro: boolean
+    entry: number
   } | null = null
   let nextScroll = 0
   let openingWheelUntil = 0
@@ -147,9 +148,11 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     }
     const intro = opening && destination === 1 && current < 1
     const duration = intro ? Math.max(700, OPEN * length) : Math.min(8850, 920 + 1780 * length)
-    travel = { from: current, to: destination, elapsed: 0, duration, intro }
+    // Carry existing momentum into a swipe or the final ascent. Keep the
+    // curve monotone when the next stop is already close.
+    const entry = clamp((velocity * duration) / (1000 * (destination - current)), 0, 1.6)
+    travel = { from: current, to: destination, elapsed: 0, duration, intro, entry }
     target = destination
-    velocity = 0
     dirty = true
   }
   function step(d: number, wrap = true) {
@@ -162,27 +165,54 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     move(next, next === 1 && p < 1)
   }
   function advance(delta: number) {
+    // A slow frame should not skip a whole turn in the garden.
+    const elapsed = Math.min(delta, travel?.intro ? 80 : 50)
     if (travel) {
-      travel.elapsed += Math.min(delta, 125)
+      travel.elapsed += elapsed
       const f = clamp(travel.elapsed / travel.duration, 0, 1)
-      const a = travel.intro ? release(f) : f * f * (3 - 2 * f)
-      current = travel.from + (travel.to - travel.from) * a
+      const a = travel.intro ? release(f) : f * f * (3 - 2 * f) + travel.entry * f * (1 - f) ** 2
+      const next = travel.from + (travel.to - travel.from) * a
+      if (elapsed > 0) velocity = ((next - current) * 1000) / elapsed
+      current = next
       if (f === 1) hold(target)
       dirty = true
       return
     }
     if (current === target && velocity === 0) return
-    ;[current, velocity] = followScroll(current, target, velocity, delta)
+    // Critically damped near the target. Limit the driving distance
+    // smoothly on a fast flick so the camera accelerates into the turn.
+    const lead = 0.19
+    const steps = Math.max(1, Math.ceil(elapsed / 8))
+    const dt = elapsed / (1000 * steps)
+    for (let i = 0; i < steps; i++) {
+      const offset = lead * Math.tanh((current - target) / lead)
+      // Brake by elapsed time, independent of the wheel event frequency.
+      const rate = velocity * offset > 0 ? 25 : 11
+      const decay = Math.exp(-rate * dt)
+      const u = velocity + rate * offset
+      const next = current + (offset + u * dt) * decay - offset
+      velocity = (velocity - rate * u * dt) * decay
+      if ((next - target) * (current - target) <= 0) {
+        hold(target)
+        return
+      }
+      current = clamp(next)
+      if (current !== next) velocity = 0
+    }
+    if (Math.abs(target - current) < 0.0001 && Math.abs(velocity) < 0.002) hold(target)
     dirty = true
   }
   function scrub(amount: number) {
     if (!amount || !ready || visit) return
     if (!menu.hidden) hideMenu()
     hover = -1
-    if (travel) hold()
-    if ((target - current) * amount < 0) hold()
-    // Bound the lead so a fast wheel burst cannot queue an entire tour.
-    target = clamp(current + clamp(target + amount - current, -1.15, 1.15))
+    // Drop the old destination on reversal, keeping just enough momentum
+    // to brake. A small change of direction should register immediately.
+    if (travel || (target - current) * amount < 0) {
+      travel = null
+      target = current
+    }
+    target = clamp(current + clamp(target + amount - current, -0.55, 0.55))
     dirty = true
   }
   function scrollByPixels(pixels: number, stamp: number) {
@@ -281,6 +311,7 @@ export function startTour({ update, hideMenu, showSample }: TourUI) {
     const delta = prev ? Math.min(160, now - prev) : 16
     prev = now
     if (document.hidden) {
+      prev = 0
       frame = requestAnimationFrame(animate)
       return
     }

@@ -45,7 +45,7 @@ export function Showroom() {
             aria-label="Vows, return to the envelope"
             onClick={() => tour.current?.move(0)}
           >
-            Vows
+            Vow<span>s</span>
           </button>
           <button
             id="jump"

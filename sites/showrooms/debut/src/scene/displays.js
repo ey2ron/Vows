@@ -69,6 +69,7 @@ export function displays(scene, m, carving, image, plants) {
   return designs.map((d, i) => {
     const root = add(scene, new T.Group(), d.x, i === 4 ? 0.27 : 0, d.z)
     root.rotation.y = d.angle
+    plants.column(d.x, d.z, 0.47, root.position.y + 1)
     mesh(root, carving, m.stone).castShadow = true
     m.shadow(root, 0, 0.009, 0, 1.75)
     m.shadow(root, 0, 1.004, 0, 0.89, 0.48)
